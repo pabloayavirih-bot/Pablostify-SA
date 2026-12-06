@@ -1,0 +1,32 @@
+[
+  {
+    "name": "org.ucb.pablostify.MusicUnitTest",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0"
+  },
+  {
+    "name": "org.ucb.pablostify.RestIntegrationTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0"
+  },
+  {
+    "name": "org.ucb.pablostify.LocalRoomTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0"
+  },
+  {
+    "name": "org.ucb.pablostify.LocalUiTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0"
+  },
+  {
+    "name": "org.ucb.pablostify.NotificationTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0"
+  }
+]

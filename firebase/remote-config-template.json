@@ -1,0 +1,9 @@
+{
+  "parameters": {
+    "show_recommendations": {
+      "defaultValue": { "value": "true" },
+      "description": "Muestra la sección Descubre algo nuevo en Inicio",
+      "valueType": "BOOLEAN"
+    }
+  }
+}

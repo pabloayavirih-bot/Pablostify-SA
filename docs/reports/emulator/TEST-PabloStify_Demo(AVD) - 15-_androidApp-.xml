@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="org.ucb.pablostify.FirebaseRemoteConfigTest" tests="7" failures="0" errors="0" skipped="0" time="18.251" timestamp="2026-12-06T13:54:58" hostname="localhost">
+  <properties>
+    <property name="device" value="PabloStify_Demo(AVD) - 15" />
+    <property name="flavor" value="" />
+    <property name="project" value=":androidApp" />
+  </properties>
+  <testcase name="fetchesPublishedRecommendationsFlag" classname="org.ucb.pablostify.FirebaseRemoteConfigTest" time="3.545" />
+  <testcase name="readsPublishedMoscowMuleMetadataFromServer" classname="org.ucb.pablostify.FirestoreCatalogTest" time="1.902" />
+  <testcase name="suppliedM4aPlaysFromBundledAsset" classname="org.ucb.pablostify.LocalAudioPlaybackTest" time="1.261" />
+  <testcase name="miniPlayerOpensFullPlayer" classname="org.ucb.pablostify.MusicUiTest" time="4.725" />
+  <testcase name="libraryOpensFavorites" classname="org.ucb.pablostify.MusicUiTest" time="3.119" />
+  <testcase name="navigateSearchAndFilterSongs" classname="org.ucb.pablostify.MusicUiTest" time="2.403" />
+  <testcase name="favoritesSurviveDatabaseReopeningAndReseeding" classname="org.ucb.pablostify.RoomIntegrationTest" time="0.19" />
+</testsuite>

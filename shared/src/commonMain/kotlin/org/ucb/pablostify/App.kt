@@ -1,0 +1,13 @@
+package org.ucb.pablostify
+
+import androidx.compose.runtime.*
+import org.koin.compose.viewmodel.koinViewModel
+import org.ucb.pablostify.music.presentation.screen.*
+import org.ucb.pablostify.music.presentation.viewmodel.MusicViewModel
+
+@Composable
+fun App(requestNotifications: () -> Unit = {}, changeLanguage: (String) -> Unit = {}) {
+    val vm: MusicViewModel = koinViewModel()
+    val state by vm.state.collectAsState()
+    PabloTheme { MusicScreen(state, vm::onEvent, requestNotifications, changeLanguage) }
+}

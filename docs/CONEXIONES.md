@@ -1,0 +1,71 @@
+# Conexiones y cómo explicarlas
+
+## Ktor REST y Room
+
+La búsqueda remota solo se ejecuta al pulsar Buscar en línea con al menos dos caracteres.
+
+```text
+MusicEvent.SearchOnline
+ → MusicViewModel
+ → SearchMusicUseCase
+ → MusicRepositoryImpl
+ → MusicApiService
+ → GET https://itunes.apple.com/search?term=...&entity=song&limit=20
+ → SearchResponse / TrackDto
+ → Track del dominio
+ → TrackEntity
+ → TrackDao.insertAll (Room)
+ → Flow<List<TrackEntity>>
+ → StateFlow<MusicState>
+ → UI Compose
+```
+
+Se usa HTTPS, GET y parámetros codificados por Ktor. No se necesita clave para este endpoint público. `expectSuccess` transforma respuestas HTTP fallidas en errores. La UI muestra un aviso si falla la red y conserva el catálogo local. Los favoritos no se sobrescriben al recibir la misma canción: Room inserta con IGNORE para IDs ya existentes.
+
+No se guardan los archivos de audio de iTunes en Room: solo metadatos, URL del preview y favorito. Las portadas de resultados remotos se cargan con Coil. El audio remoto necesita conexión; el instrumental de la demo está incluido localmente.
+
+`RestIntegrationTest` recorre caso de uso → petición MockEngine → deserialización → mapeo → repositorio → almacén de prueba → observación. `LocalRoomTest` y `RoomIntegrationTest` prueban además la persistencia Room real al reabrir el archivo.
+
+## Firebase Remote Config: app conectada
+
+El usuario creó `pablostify-8d47b` y proporcionó su archivo `google-services.json` para `org.ucb.pablostify`. Se incorporó a `androidApp`, se procesó con Google Services y se compiló. Las cinco pruebas instrumentadas pasaron con esa configuración. En el emulador, Ajustes mostró `Firebase Remote Config connected`, tras completar `fetchAndActivate()` sin excepción. Evidencia: `demo/emulador/firebase.png`.
+
+En Firebase Console se publicó `show_recommendations` (Booleano): versión 1 `true`, versión 2 `false` y versión 3 `true` (estado final). La prueba `FirebaseRemoteConfigTest` obtuvo desde el emulador los valores `false` y `true` tras cada publicación. Al recibir `false`, Inicio ocultó «Discover something new»; al restaurar `true`, volvió a mostrarla. Evidencia en `demo/emulador/remote-config-false.png`, `remote-config-true.png` y los logs `firebase-live-false.txt` y `firebase-live-true.txt`.
+
+Firestore `(default)` se creó en modo Standard, región `nam5`. El documento `/catalog/local-moscow-mule` contiene `title`, `artist`, `album`, `genre`, `durationSeconds` y `releaseDate`. La regla publicada permite `get` solo de ese documento; prohíbe listas, escrituras y lecturas de otros documentos. `FirestoreCatalogSource` usa `get(Source.SERVER)` y el repositorio actualiza los metadatos en Room conservando el M4A local, la portada y los favoritos. Si falla la red, conserva el catálogo local. La prueba instrumentada `FirestoreCatalogTest` leyó el documento publicado. Storage no tiene bucket: Firebase Console exige vincular una cuenta de facturación y activar Blaze para usarlo. No se activó facturación ni se subieron canciones.
+
+Pasos de referencia para reproducir la configuración:
+
+1. Crear un proyecto en Firebase Console.
+2. Registrar Android con package **org.ucb.pablostify**.
+3. Descargar `google-services.json` y colocarlo en `androidApp/google-services.json`. Está excluido de Git. No usar el del docente.
+4. Sincronizar y compilar. El plugin Google Services se aplica solo si existe ese archivo.
+5. En Remote Config, crear el parámetro booleano `show_recommendations` con valor `true`. La plantilla equivalente está en `firebase/remote-config-template.json`.
+6. Publicar el cambio. Al abrir la app, `FirebaseConfigRepository` aplica defaults y ejecuta `fetchAndActivate()`. El intervalo mínimo es 0 segundos en debug para la demo y 3600 segundos en release.
+7. Ajustes debe mostrar que Firebase está conectado. Cambiar `show_recommendations` a `false` oculta la sección de recomendaciones tras una nueva obtención válida; restaurarlo a `true` la vuelve a mostrar.
+
+Sin archivo Firebase, la aplicación informa demo local; si falla una consulta configurada informa respaldo/cache. No se necesitan credenciales de administrador ni una service account dentro de la app.
+
+Referencia: https://firebase.google.com/docs/remote-config/android/get-started
+
+## Notificación interna
+
+En Ajustes, pulsar Permitir notificaciones y aceptar desde Android. Después pulsar Probar notificación. `AndroidNotificationGateway` crea el canal `pablostify_music`, verifica el permiso y usa NotificationManager. La notificación abre la app al tocarla. Si el usuario deniega el permiso se muestra una explicación.
+
+Es una notificación interna, la alternativa permitida por la rúbrica. No requiere Firebase Cloud Messaging ni un servidor. No se afirma recepción de push externos.
+
+## Localise / Loco: recursos listos, sincronización pendiente
+
+El repositorio del profesor usa **Loco en localise.biz**, que es distinto de Lokalise.com. Hay recursos XML equivalentes en `values`, `values-es` y `values-en`, consumidos por `stringResource(Res.string...)` dentro de `shared`.
+
+1. Crear un proyecto en Loco, importar `shared/src/commonMain/composeResources/values/strings.xml` como Android XML y agregar locales `es` y `en`.
+2. Importar las traducciones ya preparadas para español e inglés; conservar los mismos IDs.
+3. Obtener una clave de exportación de solo lectura.
+4. Configurar `LOCO_API_KEY` en el entorno local de la terminal, sin guardarla en código ni compartirla por chat.
+5. Ejecutar `./gradlew.bat :shared:downloadLocaliseTranslations`.
+6. La tarea consulta `https://localise.biz/api/export/archive/xml.zip` con Authorization Bearer y copia exclusivamente strings.xml de idiomas reconocidos tras comprobar los IDs requeridos.
+7. Ejecutar `./scripts/verify-resources.ps1`, recompilar y mostrar el selector Español/English en Ajustes. Android 13+ usa LocaleManager para persistir el idioma de la app.
+
+Por acuerdo con el usuario, la sincronización con Loco aún no se ha ejecutado con una cuenta real. Cambiar el idioma localmente no demuestra por sí solo la conexión al servicio.
+
+Referencias: https://localise.biz/api/docs y https://kotlinlang.org/docs/multiplatform/compose-localize-strings.html

@@ -1,0 +1,58 @@
+﻿key,es,en
+home,Inicio,Home
+search,Buscar,Search
+library,Tu biblioteca,Your Library
+greeting,Buenas vibras.,Good vibes.
+tagline,Tu música. A tu manera.,Your music. Your way.
+all,Todo,All
+music,Música,Music
+podcasts,Podcasts,Podcasts
+liked,Tus me gusta,Liked Songs
+emotional,Para sentir,Feel everything
+discover,Descubre algo nuevo,Discover something new
+made_for,Hecho para ti,Made for you
+daily_mix,Tu mezcla diaria,Your daily mix
+new_release,NUEVO LANZAMIENTO,NEW RELEASE
+play,Reproducir,Play
+pause,Pausar,Pause
+next,Siguiente,Next
+previous,Anterior,Previous
+favorites,Favoritos,Favorites
+songs,canciones,songs
+search_hint,"Artistas, canciones o álbumes","Artists, songs or albums"
+browse,Explorar todo,Browse all
+online,Buscar en línea,Search online
+recent,Reproducido recientemente,Recently played
+albums,Álbumes,Albums
+playlists,Playlists,Playlists
+no_results,No encontramos canciones,No songs found
+try_search,Prueba otro nombre o busca en línea.,Try another name or search online.
+settings,Ajustes,Settings
+language,Idioma,Language
+connections,Conexiones de la demo,Demo connections
+local_mode,Demo local · sin cuenta Firebase,Local demo · no Firebase account
+firebase_active,Firebase Remote Config conectado,Firebase Remote Config connected
+firebase_cache,Remote Config · valores de respaldo,Remote Config · fallback values
+rest_info,Ktor REST → iTunes Search → Room → biblioteca,Ktor REST → iTunes Search → Room → library
+storage_info,Room guarda el catálogo y tus favoritos en este dispositivo.,Room stores the catalog and your favorites on this device.
+notification,Probar notificación,Test notification
+permission,Permitir notificaciones,Allow notifications
+notification_body,Tu próxima canción favorita te espera.,Your next favorite song is waiting.
+notification_denied,Activa el permiso de notificaciones para ver la demo.,Enable notification permission to see the demo.
+demo_audio,Catálogo demo: instrumental original de 30 s. Busca en línea para escuchar previews reales.,Demo catalog: original 30 s instrumental. Search online to play real previews.
+playing_from,REPRODUCIENDO DESDE TU BIBLIOTECA,PLAYING FROM YOUR LIBRARY
+offline,No se pudo conectar. Tu biblioteca local sigue disponible.,Could not connect. Your local library is still available.
+audio_error,No se pudo reproducir este audio. Intenta otra canción.,Could not play this audio. Try another song.
+close,Cerrar,Close
+shuffle,Aleatorio,Shuffle
+repeat,Repetir,Repeat
+add_favorite,Guardar en favoritos,Save to favorites
+remove_favorite,Quitar de favoritos,Remove from favorites
+grid,Cambiar vista,Change view
+localise_info,Localise: español e inglés disponibles. Sincronización pendiente de tu API key.,Localise: Spanish and English available. Sync requires your API key.
+demo,DEMO LOCAL,LOCAL DEMO
+view_all,Ver todo,See all
+back,Volver,Back
+favorites_empty,Guarda tus primeras canciones con el corazón.,Save your first songs with the heart.
+loading,Buscando…,Searching…
+filter,Solo favoritos,Favorites only
