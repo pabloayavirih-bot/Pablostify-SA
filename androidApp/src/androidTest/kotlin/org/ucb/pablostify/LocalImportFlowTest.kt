@@ -1,6 +1,7 @@
 package org.ucb.pablostify
 
 import android.net.Uri
+import android.content.ContextWrapper
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.platform.app.InstrumentationRegistry
@@ -10,9 +11,29 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.ucb.pablostify.config.MusicDatabase
 import org.ucb.pablostify.platform.LocalMusicImporter
+import org.ucb.pablostify.platform.AndroidLibraryStore
 import java.io.File
 
 class LocalImportFlowTest {
+    @Test fun historySurvivesStoreRecreation() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedName = "library-test-${System.nanoTime()}"
+        val isolated = object : ContextWrapper(context) {
+            override fun getSharedPreferences(name: String, mode: Int) =
+                baseContext.getSharedPreferences(isolatedName, mode)
+        }
+        try {
+            val first = AndroidLibraryStore(isolated)
+            first.record("local-moscow-mule")
+            first.record("local-tarot")
+            first.record("local-moscow-mule")
+            val reopened = AndroidLibraryStore(isolated)
+            assertEquals(listOf("local-moscow-mule", "local-tarot"), reopened.data.value.recentIds)
+        } finally {
+            context.deleteSharedPreferences(isolatedName)
+        }
+    }
+
     @Test fun importReadsTagsPersistsAudioAndSurvivesDatabaseReopen() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val databaseFile = context.getDatabasePath("import-${System.nanoTime()}.db")

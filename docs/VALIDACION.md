@@ -64,7 +64,7 @@ La inspección de la captura detectó contraste incorrecto de las barras de esta
 
 ### Importación y cuenta — 6 de diciembre de 2026
 
-`LocalImportFlowTest` pasó en `PabloStify_Demo`: importó un MP3 etiquetado, comprobó título, álbum, duración, audio y portada privados, cerró Room y reabrió el archivo para verificar persistencia. Usa una base de prueba aislada y limpia sus archivos. La selección visual del archivo mediante el selector de Android y la persistencia del historial después de reiniciar todo el proceso todavía no tienen una prueba instrumentada específica.
+`LocalImportFlowTest` pasó en `PabloStify_Demo`: importó un MP3 etiquetado, comprobó título, álbum, duración, audio y portada privados, cerró Room y reabrió el archivo para verificar persistencia. Además creó de nuevo el almacén de biblioteca y confirmó el historial guardado con preferencias aisladas. La selección visual del archivo mediante el selector de Android todavía no tiene una prueba instrumentada específica.
 
 Se habilitó Correo electrónico/contraseña en Firebase Authentication y se publicaron reglas de Firestore por UID. `FirebaseAccountIntegrationTest` pasó contra el proyecto real: registro temporal, copia, rechazo de lectura sin sesión, nuevo acceso, recuperación y eliminación de la cuenta y del documento de prueba. Verificó que las pistas importadas no llevan URL de audio ni ruta de portada en la copia. Las reglas reproducibles están en `firebase/firestore.rules`.
 
