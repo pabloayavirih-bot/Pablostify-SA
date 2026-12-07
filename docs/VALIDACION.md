@@ -1,5 +1,11 @@
 # Validación de PabloStify
 
+## Función 4: cola de reproducción — 6 de diciembre de 2026
+
+`QueuePlaybackTest.queueEditsReachTheRealPlayer` pasó en PabloStify_Demo (Android 15 API 35). Verificó insertar a continuación, avanzar a esa canción, añadir al final, reordenar sin cambiar la canción activa, quitar una entrada, abrir la pantalla de cola y seleccionar otra canción con reproducción activa. Se ejecutó contra Media3 y el servicio real. Esta prueba utiliza orden normal; no valida la interacción con aleatorio ni la restauración después de terminar el proceso.
+
+**Actualización 6 de diciembre de 2026:** se adaptaron las pruebas al catálogo MP3 y se ejecutaron las pruebas locales y 7 pruebas instrumentadas con Firebase configurado: compilación y ejecución satisfactorias. Firebase actualiza datos descriptivos de Moscow Mule sin sobrescribir la duración del archivo local. Los resultados y observaciones anteriores documentan ejecuciones previas y pueden referirse al catálogo y audio anteriores.
+
 Fecha: 5 de diciembre de 2026, hora de Bolivia.
 
 ## Compilación Android
@@ -28,19 +34,23 @@ La prueba equivalente `androidTest/RoomIntegrationTest` también pasó en el emu
 
 `LocalUiTest`: **3 pruebas, 0 fallos**, sobre MainActivity y la app con Koin, ViewModel y Room, mediante Robolectric API 35 y gráficos nativos. Prueba Inicio → reproductor, Buscar → filtrado y Biblioteca → favoritos. Se generaron capturas reales de esa ejecución con recursos en español en `demo/`.
 
-`androidTest/MusicUiTest`: **3 pruebas instrumentadas pasadas, 0 fallos**, en el AVD `PabloStify_Demo`, Android 15 API 35, x86_64. Junto a Room, Remote Config y reproducción local son **6 pruebas en el emulador, 0 fallos y 0 omitidas**. Reporte copiado a `docs/reports/emulator/index.html`; capturas directas en `demo/emulador/`. Las capturas originales de `demo/` siguen siendo de Robolectric.
+`androidTest/MusicUiTest`: **3 pruebas instrumentadas pasadas, 0 fallos**, en el AVD `PabloStify_Demo`, Android 15 API 35, x86_64. También pasaron las pruebas instrumentadas de Room, Remote Config, Firestore, audio local (11 pistas), cola y playlists. Los reportes están en `androidApp/build/reports/androidTests/connected/`; capturas de la ejecución en `demo/emulador/`. Las capturas originales de `demo/` siguen siendo de Robolectric.
 
 ## Notificaciones internas
 
-`NotificationTest`: **2 pruebas, 0 fallos**, mediante Robolectric. Comprueba canal, notificación, título y acción para abrir la app con permiso concedido; y que no se publica si el permiso es denegado. La percepción visual y sonora de la notificación en un teléfono sigue pendiente.
+`NotificationTest`: **2 pruebas, 0 fallos**, mediante Robolectric. Comprueba canal, notificación, título y acción para abrir la app con permiso concedido; y que no se publica si el permiso es denegado. `QueuePlaybackTest` comprobó en el AVD la notificación de sesión multimedia durante reproducción y avance de posición con la actividad en segundo plano. No se probó en teléfono físico.
 
 ## Recursos
 
 57 claves equivalentes en español e inglés. `scripts/verify-resources.ps1` verifica igualdad de IDs y ausencia de duplicados. Se incluye CSV de traducciones en `localise/translations.csv`. La sincronización Loco no se ejecutó sin la clave del usuario.
 
+## Inspección de canciones locales
+
+El 6 de diciembre de 2026 se inspeccionaron los 11 MP3 proporcionados para `Un Verano Sin Ti`: todos incluyen etiquetas ID3v2.3 para título, artistas, número de pista, álbum, año (2022), género, texto adicional y portada JPEG incrustada. Windows reporta 320 kbps en los 11 y duraciones entre 2:57 y 4:18. La etiqueta de número de pista de “El Apagón” marca 1, en conflicto con su posición 16 en el álbum; la app usa el orden del álbum. El mismo día se compiló e instaló la app en `PabloStify_Demo` (Android 15 API 35). La reproducción manual de `Moscow Mule` confirmó progreso y duración de 4:06 en el emulador. No se reprodujeron individualmente las otras diez canciones. AGP 9.0.1 mostró un aviso de que se probó hasta el SDK 36.1; no impidió compilar contra API 37.0.
+
 ## Total local
 
-**15 pruebas locales pasadas, 0 fallos**: 7 de lógica, 2 de REST, 1 de Room, 3 de UI y 2 de notificaciones. Además, **6 pruebas instrumentadas pasadas en el emulador**, para un total de **21 pruebas distintas satisfactorias** entre ambos entornos. La prueba de Remote Config se ejecutó también dos veces por separado contra los valores publicados `false` y `true`.
+Resultados históricos: **15 pruebas locales pasadas, 0 fallos** en la ejecución inicial. La suite instrumentada se amplió después con Firebase, 11 pistas, playlists, cola, notificación multimedia y ejecución en segundo plano; no se da un total agregado fijo porque las suites se ejecutaron en momentos y configuraciones distintos. Consultar los informes conectados para los resultados más recientes. La prueba de Remote Config también se ejecutó por separado contra los valores publicados `false` y `true`.
 
 ## Instalación y emulador
 
@@ -52,9 +62,17 @@ La inspección de la captura detectó contraste incorrecto de las barras de esta
 
 ## Pendientes explícitos
 
-- Firebase: incorporado el archivo propio del usuario para `pablostify-8d47b`, paquete `org.ucb.pablostify`. Google Services procesó el archivo. `FirebaseRemoteConfigTest` recibió `false` y luego `true` desde las versiones publicadas en consola; la UI ocultó y volvió a mostrar recomendaciones. Evidencia en `demo/emulador/remote-config-false.png`, `remote-config-true.png` y los logs correspondientes. Firestore `(default)` está creado con reglas privadas, pero sin datos ni integración de app. Storage exige Blaze y no se activó facturación.
-- Audio local: `LocalAudioPlaybackTest` abrió `moscow_mule.m4a` desde los assets, verificó que la posición de reproducción avanza y que Android detecta 252 segundos, no los 30 segundos del instrumental demo. Captura del reproductor real en `demo/emulador/moscow-mule-reproduciendo.png`, con la portada proporcionada y 4:12 en pantalla.
+### Importación y cuenta — 6 de diciembre de 2026
+
+`LocalImportFlowTest` pasó en `PabloStify_Demo`: importó un MP3 etiquetado, comprobó título, álbum, duración, audio y portada privados, cerró Room y reabrió el archivo para verificar persistencia. Usa una base de prueba aislada y limpia sus archivos. La selección visual del archivo mediante el selector de Android y la persistencia del historial después de reiniciar todo el proceso todavía no tienen una prueba instrumentada específica.
+
+Se habilitó Correo electrónico/contraseña en Firebase Authentication y se publicaron reglas de Firestore por UID. `FirebaseAccountIntegrationTest` pasó contra el proyecto real: registro temporal, copia, rechazo de lectura sin sesión, nuevo acceso, recuperación y eliminación de la cuenta y del documento de prueba. Verificó que las pistas importadas no llevan URL de audio ni ruta de portada en la copia. Las reglas reproducibles están en `firebase/firestore.rules`.
+
+La ejecución final de `:shared:testAndroidHostTest :androidApp:testDebugUnitTest :androidApp:connectedDebugAndroidTest :androidApp:assembleDebug` terminó correctamente: **11 pruebas shared, 6 pruebas JVM Android y 12 pruebas instrumentadas, 0 fallos**. Se reinstaló el APK debug y se abrió `org.ucb.pablostify/.MainActivity` en `emulator-5554`. Los resultados XML están en los directorios `build/test-results` y `androidApp/build/outputs/androidTest-results/connected`.
+
+- Firebase: incorporado el archivo propio del usuario para `pablostify-8d47b`, paquete `org.ucb.pablostify`. Google Services procesó el archivo. `FirebaseRemoteConfigTest` recibió `false` y luego `true` desde las versiones publicadas en consola; la UI ocultó y volvió a mostrar recomendaciones. Evidencia en `demo/emulador/remote-config-false.png`, `remote-config-true.png` y los logs correspondientes. Firestore lee el documento de catálogo descrito en `CONEXIONES.md`. Storage exige Blaze y no se activó facturación.
+- Audio local: `AllLocalTracksPlaybackTest` verificó decodificación, avance, seek y continuidad tras el seek para las 11 pistas del catálogo en el AVD. `QueuePlaybackTest` verificó que la sesión multimedia publica la notificación con el título de la pista y que la posición avanza con la app en segundo plano.
 - Localise: falta la cuenta/clave; recursos y script listos, sincronización no ejecutada.
-- Teléfono físico: aún no probado. El bloqueo anterior del emulador quedó resuelto al instalar AEHD; las seis pruebas instrumentadas ya se ejecutaron correctamente en el AVD.
+- Teléfono físico: aún no probado. El AVD `PabloStify_Demo` está acelerado con AEHD y las pruebas instrumentadas se ejecutan correctamente.
 - Android Studio: se solicitó abrir la carpeta del proyecto con el ejecutable instalado; el conector de control visual respondió que no estaba autorizado para esa ventana. No se afirma haber validado visualmente la sincronización del IDE. La compilación y las pruebas se ejecutaron localmente por Gradle.
-- Audio: la prueba instrumentada confirmó decodificación y avance del M4A local completo, y la UI mostró 4:12 en el emulador. La salida sonora en un teléfono físico, el ciclo de vida en segundo plano y la reproducción de previews remotos siguen sin validación. No se implementa un servicio de reproducción en segundo plano.
+- Audio: `AllLocalTracksPlaybackTest` validó decodificación, seek y avance de las 11 pistas locales en el emulador. `QueuePlaybackTest` confirmó también que la sesión multimedia publica la notificación con el título de la canción y que la posición continúa avanzando tras enviar la actividad al fondo; la actividad pudo volver a primer plano y la prueba de cola concluyó sin errores. Se usó `PlaybackService` de Media3 como servicio de reproducción. La salida audible física y la reproducción de previews remotos siguen sin validación.

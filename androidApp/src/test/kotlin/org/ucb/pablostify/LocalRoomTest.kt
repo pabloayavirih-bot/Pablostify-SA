@@ -23,9 +23,9 @@ class LocalRoomTest {
         fun open()=Room.databaseBuilder<MusicDatabase>(context,file.absolutePath).setDriver(AndroidSQLiteDriver()).build()
         var db=open()
         try {
-            db.tracks().insertAll(DemoCatalog.tracks.map { it.toEntity() }); db.tracks().toggleFavorite("demo-1")
+            db.tracks().insertAll(DemoCatalog.tracks.map { it.toEntity() }); db.tracks().toggleFavorite("local-moscow-mule")
             db.close(); db=open(); db.tracks().insertAll(DemoCatalog.tracks.map { it.toEntity() })
-            assertEquals(9,db.tracks().count()); assertFalse(db.tracks().observeAll().first().first { it.id=="demo-1" }.favorite)
+            assertEquals(11,db.tracks().count()); assertTrue(db.tracks().observeAll().first().first { it.id=="local-moscow-mule" }.favorite)
         } finally { db.close(); context.deleteDatabase(file.name) }
     }
 }

@@ -11,7 +11,11 @@ plugins {
 kotlin {
     android {
         namespace = "org.ucb.pablostify.shared"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 0
+            }
+        }
         minSdk = 24
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
         androidResources { enable = true }
@@ -43,6 +47,9 @@ kotlin {
             implementation(project.dependencies.platform("com.google.firebase:firebase-bom:34.0.0"))
             implementation("com.google.firebase:firebase-config")
             implementation("com.google.firebase:firebase-firestore")
+            implementation("com.google.firebase:firebase-auth")
+            implementation("androidx.media3:media3-exoplayer:1.11.1")
+            implementation("androidx.media3:media3-session:1.11.1")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
         }
         commonTest.dependencies {

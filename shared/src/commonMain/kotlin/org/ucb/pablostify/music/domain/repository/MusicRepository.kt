@@ -9,6 +9,7 @@ interface MusicRepository {
     suspend fun syncCatalog(): Boolean
     suspend fun toggleFavorite(id: String)
     suspend fun searchRemote(query: String): Int
+    suspend fun restore(tracks: List<Track>) { }
 }
 data class TrackMetadata(val title: String, val artist: String, val album: String, val genre: String, val durationSeconds: Int)
 interface CatalogMetadataSource { suspend fun getMoscowMule(): TrackMetadata? }

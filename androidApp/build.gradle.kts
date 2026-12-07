@@ -5,7 +5,11 @@ plugins {
 if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 android {
     namespace = "org.ucb.pablostify"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
     defaultConfig {
         applicationId = "org.ucb.pablostify"
         minSdk = 24
@@ -31,6 +35,10 @@ dependencies {
     androidTestImplementation(libs.androidx.room3.runtime)
     androidTestImplementation(libs.androidx.sqlite.bundled)
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    androidTestImplementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+    androidTestImplementation("com.google.firebase:firebase-auth")
+    androidTestImplementation("com.google.firebase:firebase-firestore")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("androidx.test.ext:junit:1.3.0")
     testImplementation("androidx.compose.ui:ui-test-junit4:1.11.1")

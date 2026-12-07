@@ -6,8 +6,8 @@ import org.ucb.pablostify.music.presentation.screen.*
 import org.ucb.pablostify.music.presentation.viewmodel.MusicViewModel
 
 @Composable
-fun App(requestNotifications: () -> Unit = {}, changeLanguage: (String) -> Unit = {}) {
+fun App(requestNotifications: () -> Unit = {}, changeLanguage: (String) -> Unit = {}, importMusic: () -> Unit = {}, importing: Boolean = false) {
     val vm: MusicViewModel = koinViewModel()
     val state by vm.state.collectAsState()
-    PabloTheme { MusicScreen(state, vm::onEvent, requestNotifications, changeLanguage) }
+    PabloTheme { MusicScreen(state, vm::onEvent, requestNotifications, changeLanguage, importMusic, importing) }
 }

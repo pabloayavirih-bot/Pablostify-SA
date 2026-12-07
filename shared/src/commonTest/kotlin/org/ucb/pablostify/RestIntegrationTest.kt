@@ -60,7 +60,7 @@ class RestIntegrationTest {
             assertTrue(repo.syncCatalog())
             val track=repo.observeTracks().first().single { it.id=="local-moscow-mule" }
             assertEquals("Moscow Mule (Firebase)",track.title)
-            assertEquals("asset://moscow_mule.m4a",track.previewUrl)
+            assertEquals("asset://moscow_mule.mp3",track.previewUrl)
             assertEquals("un_verano_sin_ti",track.cover)
             assertTrue(track.favorite)
         } finally { client.close() }
@@ -80,11 +80,14 @@ class RestIntegrationTest {
 }
 private class MemoryDao : TrackDao {
     val rows=MutableStateFlow<List<TrackEntity>>(emptyList())
+    override suspend fun updateImportedAudio(id: String, url: String, cover: String) { rows.value = rows.value.map { if(it.id == id) it.copy(previewUrl=url,cover=cover) else it } }
     override fun observeAll()=rows
     override suspend fun count()=rows.value.size
     override suspend fun insertAll(tracks:List<TrackEntity>) { rows.value=rows.value+tracks.filter { t -> rows.value.none { it.id==t.id } } }
-    override suspend fun updateMoscowMuleMetadata(title:String,artist:String,album:String,genre:String,durationSeconds:Int) {
-        rows.value=rows.value.map { if(it.id=="local-moscow-mule") it.copy(title=title,artist=artist,album=album,genre=genre,durationSeconds=durationSeconds) else it }
+    override suspend fun deletePlaceholderTracks() { rows.value=rows.value.filterNot { it.id.startsWith("demo-") } }
+    override suspend fun updateMoscowMuleAudio(previewUrl:String,durationSeconds:Int) { rows.value=rows.value.map { if(it.id=="local-moscow-mule") it.copy(previewUrl=previewUrl,durationSeconds=durationSeconds) else it } }
+    override suspend fun updateMoscowMuleMetadata(title:String,artist:String,album:String,genre:String) {
+        rows.value=rows.value.map { if(it.id=="local-moscow-mule") it.copy(title=title,artist=artist,album=album,genre=genre) else it }
     }
     override suspend fun toggleFavorite(id:String) { rows.value=rows.value.map { if(it.id==id) it.copy(favorite=!it.favorite) else it } }
 }

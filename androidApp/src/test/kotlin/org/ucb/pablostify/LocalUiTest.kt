@@ -34,13 +34,13 @@ class LocalUiTest {
     }
     @Test fun searchFiltersLocalCatalog() {
         ready(); compose.onNodeWithTag("nav_SEARCH").performClick(); capture("buscar")
-        compose.onNodeWithTag("search_input").performTextInput("Silence")
-        compose.onNodeWithTag("track_demo-2").assertIsDisplayed()
-        compose.onNodeWithTag("track_demo-1").assertDoesNotExist(); capture("resultados")
+        compose.onNodeWithTag("search_input").performTextInput("Moscow Mule")
+        compose.onNodeWithTag("track_local-moscow-mule").assertIsDisplayed()
+        compose.onNodeWithTag("track_local-tarot").assertDoesNotExist(); capture("resultados")
     }
     @Test fun libraryAndFavoritesRender() {
         ready(); compose.onNodeWithTag("nav_LIBRARY").performClick(); capture("biblioteca")
         compose.onNodeWithTag("liked_playlist").performClick()
-        compose.onNodeWithTag("track_demo-1").assertIsDisplayed(); capture("favoritos")
+        compose.onNodeWithTag("liked_playlist").assertDoesNotExist(); capture("favoritos")
     }
 }

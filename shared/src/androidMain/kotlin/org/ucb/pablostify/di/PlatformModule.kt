@@ -15,6 +15,10 @@ fun initKoinAndroid(context: Context) = startKoin {
         single { Room.databaseBuilder<MusicDatabase>(context, context.getDatabasePath("pablostify.db").absolutePath)
             .setDriver(AndroidSQLiteDriver()).build() }
         factory<AudioPlayer> { AndroidAudioPlayer(context) }
+        single { LocalMusicImporter(context, get()) }
+        single<LibraryStore> { AndroidLibraryStore(context) }
+        single<PlaybackController> { AndroidPlaybackController(context) }
+        single<AccountGateway> { FirebaseAccountGateway() }
         single<ConfigRepository> { FirebaseConfigRepository(context) }
         single<CatalogMetadataSource> { FirestoreCatalogSource(context) }
         single<NotificationGateway> { AndroidNotificationGateway(context) }

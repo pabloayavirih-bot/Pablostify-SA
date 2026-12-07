@@ -28,7 +28,7 @@ val Muted = Color(0xFFA6A6AF)
     }
 }
 @Composable fun Art(name: String, modifier: Modifier = Modifier) {
-    if (name.startsWith("https://")) {
+    if (name.startsWith("https://") || name.startsWith("file://")) {
         coil3.compose.AsyncImage(model=name,contentDescription=null,modifier=modifier.clip(RoundedCornerShape(5.dp)),contentScale=ContentScale.Crop,
             error=painterResource(Res.drawable.origins),placeholder=painterResource(Res.drawable.origins))
         return

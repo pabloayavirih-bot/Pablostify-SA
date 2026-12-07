@@ -18,11 +18,11 @@ class RoomIntegrationTest {
         var db=open()
         try {
             db.tracks().insertAll(DemoCatalog.tracks.map { it.toEntity() })
-            db.tracks().toggleFavorite("demo-1"); db.close(); db=open()
+            db.tracks().toggleFavorite("local-moscow-mule"); db.close(); db=open()
             db.tracks().insertAll(DemoCatalog.tracks.map { it.toEntity() })
             val tracks=db.tracks().observeAll().first()
-            assertEquals(9,tracks.size)
-            assertFalse(tracks.single { it.id=="demo-1" }.favorite)
+            assertEquals(11,tracks.size)
+            assertTrue(tracks.single { it.id=="local-moscow-mule" }.favorite)
         } finally { db.close(); context.deleteDatabase(file.name) }
     }
 }

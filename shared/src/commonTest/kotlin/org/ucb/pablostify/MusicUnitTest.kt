@@ -8,9 +8,9 @@ import org.ucb.pablostify.music.domain.usecase.*
 
 class MusicUnitTest {
     private val filter=FilterTracksUseCase()
-    @Test fun searchIgnoresCaseAndWhitespace() { assertEquals("Silence", filter(DemoCatalog.tracks,"  SILENCE ").single().title) }
-    @Test fun searchMatchesArtist() { assertEquals(2,filter(DemoCatalog.tracks,"dean lewis").size) }
-    @Test fun favoritesExcludeUnlikedTracks() { assertTrue(filter(DemoCatalog.tracks,"",true).all { it.favorite }); assertEquals(5,filter(DemoCatalog.tracks,"",true).size) }
+    @Test fun searchIgnoresCaseAndWhitespace() { assertEquals("Moscow Mule", filter(DemoCatalog.tracks,"  MOSCOW MULE ").single().title) }
+    @Test fun searchMatchesArtist() { assertEquals(11,filter(DemoCatalog.tracks,"bad bunny").size) }
+    @Test fun favoritesExcludeUnlikedTracks() { assertTrue(filter(DemoCatalog.tracks,"",true).all { it.favorite }); assertEquals(0,filter(DemoCatalog.tracks,"",true).size) }
     @Test fun noMatchReturnsEmptyList() { assertTrue(filter(DemoCatalog.tracks,"unfindable").isEmpty()) }
     @Test fun searchRejectsShortQuery() = runBlocking {
         val repo=FakeMusicRepository()
@@ -23,8 +23,8 @@ class MusicUnitTest {
     }
     @Test fun favoriteUseCasePersistsToggle() = runBlocking {
         val repo=FakeMusicRepository(); val toggle=ToggleFavoriteUseCase(repo)
-        toggle("demo-1"); assertFalse(ObserveTracksUseCase(repo)().first().single { it.id=="demo-1" }.favorite)
-        toggle("demo-1"); assertTrue(ObserveTracksUseCase(repo)().first().single { it.id=="demo-1" }.favorite)
+        toggle("local-moscow-mule"); assertTrue(ObserveTracksUseCase(repo)().first().single { it.id=="local-moscow-mule" }.favorite)
+        toggle("local-moscow-mule"); assertFalse(ObserveTracksUseCase(repo)().first().single { it.id=="local-moscow-mule" }.favorite)
     }
 }
 private class FakeMusicRepository : MusicRepository {

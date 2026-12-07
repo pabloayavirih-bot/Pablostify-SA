@@ -21,10 +21,11 @@ import org.ucb.pablostify.music.domain.usecase.FilterTracksUseCase
 import org.ucb.pablostify.music.presentation.viewmodel.*
 
 @Composable
-fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications: () -> Unit, changeLanguage: (String) -> Unit) {
+fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications: () -> Unit, changeLanguage: (String) -> Unit, importMusic: () -> Unit = {}, importing: Boolean = false) {
     val snackbar=remember { SnackbarHostState() }
-    val message=when(s.message) { "offline" -> tr(Res.string.offline); "audio_error" -> tr(Res.string.audio_error); else -> s.message }
+    val message=when(s.message) { "offline" -> tr(Res.string.offline); "audio_error" -> tr(Res.string.audio_error); "operation_error" -> tr(Res.string.operation_error); "saved" -> tr(Res.string.saved); "import_required" -> tr(Res.string.import_required); "reset_sent" -> tr(Res.string.reset_sent); "backup_saved" -> tr(Res.string.backup_saved); "backup_restored" -> tr(Res.string.backup_restored); else -> s.message }
     LaunchedEffect(message) { if(message!=null) { snackbar.showSnackbar(message); send(MusicEvent.DismissMessage) } }
+    s.optionsTrack?.let { TrackOptions(it,s,send) }
     Box(Modifier.fillMaxSize().background(Background).windowInsetsPadding(WindowInsets.safeDrawing)) {
         if(s.playerExpanded && s.current!=null) {
             Player(s,send)
@@ -32,124 +33,140 @@ fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications:
         }
         else Scaffold(containerColor=Background, snackbarHost={ SnackbarHost(snackbar) }, bottomBar={
             Column {
-                s.current?.let { MiniPlayer(it,s.playing,send) }
-                Row(Modifier.fillMaxWidth().background(Color(0xFF0B0B0D)).padding(top=5.dp,bottom=3.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
-                    listOf(Triple(Destination.HOME,"home",tr(Res.string.home)),Triple(Destination.SEARCH,"search",tr(Res.string.search)),Triple(Destination.LIBRARY,"library",tr(Res.string.library))).forEach { (dest,icon,label) ->
-                        val selected=s.destination==dest || (dest==Destination.LIBRARY && s.destination==Destination.FAVORITES)
-                        Column(Modifier.weight(1f).testTag("nav_${dest.name}").clickable { send(MusicEvent.Navigate(dest)) }.padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                            Glyph(icon,if(selected) Color.White else Muted,Modifier.size(23.dp))
-                            Spacer(Modifier.height(5.dp)); Text(label,fontSize=10.sp,color=if(selected) Color.White else Muted,fontWeight=FontWeight.Medium)
-                        }
-                    }
-                }
+                s.current?.let { PabloMiniPlayer(it,s.playing,send) }
+                PabloBottomNav(s.destination,send)
             }
         }) { padding ->
             Box(Modifier.padding(padding)) {
                 when(s.destination) {
                     Destination.HOME -> Home(s,send)
                     Destination.SEARCH -> Search(s,send)
-                    Destination.LIBRARY -> Library(s,send)
+                    Destination.LIBRARY -> Library(s,send,importMusic,importing)
                     Destination.FAVORITES -> Favorites(s,send)
                     Destination.SETTINGS -> Settings(s,send,requestNotifications,changeLanguage)
+                    Destination.COLLECTION, Destination.PLAYLIST -> CollectionScreen(s,send)
+                    Destination.PLAYLISTS -> PlaylistsScreen(s,send)
+                    Destination.QUEUE -> QueueScreen(s,send)
+                    Destination.ACCOUNT -> AccountScreen(s,send)
                 }
             }
         }
     }
 }
-@Composable private fun Heading(text: String, modifier: Modifier=Modifier) { Text(text,modifier,fontSize=23.sp,fontWeight=FontWeight.Bold,color=Color.White) }
-@Composable private fun Section(text: String) { Heading(text,Modifier.padding(top=26.dp,bottom=16.dp)) }
-@Composable private fun Pill(text: String, selected: Boolean=false, onClick: () -> Unit={}) {
-    Text(text,Modifier.clip(RoundedCornerShape(50)).background(if(selected) Red else Surface).clickable(onClick=onClick).padding(horizontal=17.dp,vertical=10.dp),fontSize=12.sp,fontWeight=FontWeight.Medium,color=Color.White)
-}
 @Composable private fun Home(s: MusicState, send: (MusicEvent)->Unit) {
-    LazyColumn(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF481825),Background),endY=550f)),contentPadding=PaddingValues(20.dp)) {
+    val recent=s.library.recentIds.mapNotNull { id -> s.tracks.find { it.id==id } }
+    val featured=recent.firstOrNull() ?: s.tracks.firstOrNull()
+    LazyColumn(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF32203F),Background),endY=700f)),contentPadding=PaddingValues(20.dp)) {
         item {
-            Row(verticalAlignment=Alignment.CenterVertically) {
-                Image(painterResource(Res.drawable.pablo_mark),contentDescription="Logo de PabloStify",modifier=Modifier.size(36.dp).clip(CircleShape))
-                Text("PabloStify",Modifier.weight(1f).padding(start=10.dp),fontWeight=FontWeight.Bold,fontSize=20.sp)
-                IconAction("bell",tr(Res.string.notification)) { send(MusicEvent.Navigate(Destination.SETTINGS)) }
-                IconAction("settings",tr(Res.string.settings)) { send(MusicEvent.Navigate(Destination.SETTINGS)) }
+            PabloBrandHeader("PabloStify","settings",tr(Res.string.settings)) {
+                send(MusicEvent.Navigate(Destination.SETTINGS))
             }
-            Spacer(Modifier.height(24.dp)); Heading(tr(Res.string.greeting)); Text(tr(Res.string.tagline),color=Muted,fontSize=13.sp,modifier=Modifier.padding(top=4.dp,bottom=20.dp))
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Pill(tr(Res.string.all),true); Pill(tr(Res.string.music)) { send(MusicEvent.Navigate(Destination.LIBRARY)) }
-            }
-            Spacer(Modifier.height(20.dp))
-            val quick=s.tracks.take(4)
-            for(row in 0..2) {
-                Row(horizontalArrangement=Arrangement.spacedBy(9.dp),modifier=Modifier.padding(bottom=9.dp)) {
-                    for(col in 0..1) {
+            PabloSection(tr(Res.string.greeting))
+            val album=s.tracks.firstOrNull()
+            val shortcuts=listOf(tr(Res.string.liked),tr(Res.string.playlists),album?.album ?: tr(Res.string.albums),tr(Res.string.recent))
+            shortcuts.chunked(2).forEachIndexed { row, pair ->
+                Row(Modifier.fillMaxWidth().padding(bottom=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    pair.forEachIndexed { col,label ->
                         val index=row*2+col
-                        val title=if(index==0) tr(Res.string.liked) else if(index==1) tr(Res.string.emotional) else quick.getOrNull(index-2)?.album ?: "Pablo Mix"
-                        Row(Modifier.weight(1f).height(60.dp).clip(RoundedCornerShape(6.dp)).background(Surface).clickable {
-                            if(index==0) send(MusicEvent.Navigate(Destination.FAVORITES)) else quick.getOrNull((index-1).coerceAtLeast(0))?.let { send(MusicEvent.Play(it)); send(MusicEvent.Expand(true)) }
+                        Row(Modifier.weight(1f).height(58.dp).clip(RoundedCornerShape(5.dp)).background(Surface).clickable {
+                            when(index) { 0 -> send(MusicEvent.Navigate(Destination.FAVORITES)); 1 -> send(MusicEvent.Navigate(Destination.PLAYLISTS)); 2 -> album?.let { send(MusicEvent.OpenAlbum(it.album)) }; else -> featured?.let { send(MusicEvent.Play(it)) } }
                         },verticalAlignment=Alignment.CenterVertically) {
-                            if(index==0) HeartTile(Modifier.size(60.dp)) else Art(if(index==1) "emotional" else quick.getOrNull(index-2)?.cover ?: "mix",Modifier.size(60.dp))
-                            Text(title,Modifier.padding(8.dp),fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                            if(index==0) HeartTile(Modifier.size(58.dp)) else Art((if(index==3) recent.firstOrNull() else album)?.cover ?: "un_verano_sin_ti",Modifier.size(58.dp))
+                            Text(label,Modifier.padding(start=8.dp,end=4.dp),fontSize=11.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
                         }
                     }
                 }
             }
-            Section(tr(Res.string.new_release))
-            val featured=s.tracks.find { it.cover=="hurtless" }
-            if(featured!=null) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Surface).clickable { send(MusicEvent.Play(featured)); send(MusicEvent.Expand(true)) },verticalAlignment=Alignment.CenterVertically) {
-                Art("hurtless",Modifier.size(135.dp))
-                Column(Modifier.weight(1f).padding(15.dp)) {
-                    Text(featured.title,fontSize=14.sp,fontWeight=FontWeight.Bold); Text(featured.artist,color=Muted,fontSize=12.sp,modifier=Modifier.padding(top=5.dp))
-                    Spacer(Modifier.height(16.dp)); Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                        Glyph("heart",Muted,Modifier.size(23.dp)); Box(Modifier.size(34.dp).background(Color.White,CircleShape),contentAlignment=Alignment.Center) { Glyph("play",Color.Black,Modifier.size(20.dp)) }
-                    }
+            featured?.let { t ->
+                PabloSection(tr(Res.string.discover))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Surface).clickable { send(MusicEvent.Play(t)); send(MusicEvent.Expand(true)) },verticalAlignment=Alignment.CenterVertically) {
+                    Art(t.cover,Modifier.size(105.dp)); Column(Modifier.weight(1f).padding(12.dp)) { Text(t.title,fontWeight=FontWeight.Bold,maxLines=1); Text(t.artist,color=Muted,fontSize=12.sp,maxLines=1) }; Glyph("play",Red,Modifier.size(24.dp))
+                }
+            }
+            PabloSection(tr(Res.string.albums))
+            AlbumShelf(s,send)
+        }
+        if(s.config.recommendations) item {
+            PabloSection(tr(Res.string.discover))
+            val favorites=s.tracks.filter { it.favorite }
+            val mix=if(favorites.isNotEmpty()) favorites else s.tracks
+            if(mix.isNotEmpty()) {
+                Text(tr(Res.string.made_for),color=Muted)
+                Row(Modifier.fillMaxWidth().padding(top=12.dp).clip(RoundedCornerShape(8.dp)).background(Surface).clickable { send(MusicEvent.PlayCollection(mix)) },verticalAlignment=Alignment.CenterVertically) {
+                    Art(mix.first().cover,Modifier.size(88.dp))
+                    Column(Modifier.weight(1f).padding(12.dp)) { Text(tr(Res.string.daily_mix),fontWeight=FontWeight.Bold); Text("${mix.size} ${tr(Res.string.songs)}",color=Muted,fontSize=12.sp) }
+                    Glyph("play",Red,Modifier.size(24.dp))
                 }
             }
         }
-        if(s.config.recommendations) item {
-            Section(tr(Res.string.discover))
-            LazyRow(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                items(listOf("discover","hits","mix")) { art -> Column(Modifier.width(146.dp).clickable { send(MusicEvent.Navigate(Destination.LIBRARY)) }) { Art(art,Modifier.size(146.dp)); Text(tr(Res.string.daily_mix),fontWeight=FontWeight.Bold,fontSize=13.sp,modifier=Modifier.padding(top=10.dp)); Text(tr(Res.string.made_for),color=Muted,fontSize=11.sp) } }
-            }
-        }
-        item { Section(tr(Res.string.recent)) }
-        items(s.tracks.take(4),key={it.id}) { TrackRow(it,s.current?.id==it.id,send) }
+        item { PabloSection(tr(Res.string.recent)); if(recent.isEmpty()) Text(tr(Res.string.empty_recent),color=Muted) }
+        items(recent.take(10),key={it.id}) { PabloSongRow(it,s.current?.id==it.id,send) }
     }
 }
 @Composable private fun Search(s: MusicState,send:(MusicEvent)->Unit) {
     val filtered=FilterTracksUseCase()(s.tracks,s.query)
     LazyColumn(contentPadding=PaddingValues(20.dp),modifier=Modifier.fillMaxSize()) {
         item {
-            Heading(tr(Res.string.search)); Spacer(Modifier.height(20.dp))
-            OutlinedTextField(value=s.query,onValueChange={send(MusicEvent.Query(it))},placeholder={Text(tr(Res.string.search_hint),fontSize=13.sp)},singleLine=true,leadingIcon={Glyph("search",Muted)},modifier=Modifier.fillMaxWidth().testTag("search_input"),shape=RoundedCornerShape(10.dp))
+            PabloHeading(tr(Res.string.search)); Spacer(Modifier.height(20.dp))
+            OutlinedTextField(value=s.query,onValueChange={send(MusicEvent.Query(it))},placeholder={Text(tr(Res.string.search_hint),fontSize=13.sp)},singleLine=true,leadingIcon={Glyph("search",Color.DarkGray)},modifier=Modifier.fillMaxWidth().testTag("search_input"),shape=RoundedCornerShape(5.dp),colors=OutlinedTextFieldDefaults.colors(focusedContainerColor=Color.White,unfocusedContainerColor=Color.White,focusedTextColor=Color.Black,unfocusedTextColor=Color.Black,focusedPlaceholderColor=Color.DarkGray,unfocusedPlaceholderColor=Color.DarkGray))
             Spacer(Modifier.height(12.dp))
             if(s.query.length>=2) Button(onClick={send(MusicEvent.SearchOnline)},enabled=!s.loading,modifier=Modifier.testTag("search_online")) { Text(tr(if(s.loading) Res.string.loading else Res.string.online)) }
             if(s.query.isBlank()) {
-                Section(tr(Res.string.browse))
-                val genres=listOf("Pop","Rock","Indie","Electronic","Acoustic","Afrobeats")
+                PabloSection(tr(Res.string.browse))
+                val genres=s.tracks.map { it.genre }.filter { it.isNotBlank() }.distinct().take(6)
                 val colors=listOf(0xFFB53A64,0xFFBA3B25,0xFF86514F,0xFF5038AA,0xFF987447,0xFF80527E)
-                for(row in 0..2) Row(Modifier.padding(bottom=12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    for(col in 0..1) { val i=row*2+col
+                for(row in genres.indices.step(2)) Row(Modifier.padding(bottom=12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    for(i in row until minOf(row+2,genres.size)) {
+                        val genre=genres[i]; val cover=s.tracks.first { it.genre==genre }.cover
                         Box(Modifier.weight(1f).height(95.dp).clip(RoundedCornerShape(9.dp)).background(Color(colors[i])).clickable { send(MusicEvent.Query(genres[i])) }) {
-                            Text(genres[i],fontWeight=FontWeight.Bold,fontSize=17.sp,modifier=Modifier.padding(12.dp))
-                            Art(listOf("pretty","evolve","passenger","silence","dean","kwaku")[i],Modifier.size(55.dp).align(Alignment.BottomEnd))
+                            Text(genre,fontWeight=FontWeight.Bold,fontSize=17.sp,modifier=Modifier.padding(12.dp))
+                            Art(cover,Modifier.size(55.dp).align(Alignment.BottomEnd))
                         }
                     }
+                    if(row+1>=genres.size) Spacer(Modifier.weight(1f))
                 }
-            } else { Section(tr(Res.string.songs)); if(filtered.isEmpty()) Empty(tr(Res.string.no_results),tr(Res.string.try_search)) }
+            } else { PabloSection(tr(Res.string.songs)); if(filtered.isEmpty()) PabloEmptyState(tr(Res.string.no_results),tr(Res.string.try_search)) }
         }
-        if(s.query.isNotBlank()) items(filtered,key={it.id}) { TrackRow(it,s.current?.id==it.id,send) }
+        if(s.query.isNotBlank()) items(filtered,key={it.id}) { PabloSongRow(it,s.current?.id==it.id,send) }
     }
 }
-@Composable private fun Library(s:MusicState,send:(MusicEvent)->Unit) {
+@Composable private fun Library(s:MusicState,send:(MusicEvent)->Unit,importMusic:()->Unit,importing:Boolean) {
     val tracks=FilterTracksUseCase()(s.tracks,"",s.favoritesOnly)
+    var section by remember { mutableStateOf("all") }
+    val albums=tracks.distinctBy { it.album }
+    val artists=tracks.flatMap { track -> track.artist.split(',').map(String::trim) }.distinct()
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(20.dp)) {
         item {
-            Row(verticalAlignment=Alignment.CenterVertically) { Box(Modifier.size(34.dp).background(Red,CircleShape),contentAlignment=Alignment.Center) { Text("P",fontWeight=FontWeight.Bold) }; Heading(tr(Res.string.library),Modifier.weight(1f).padding(start=12.dp)); IconAction("search",tr(Res.string.search)) { send(MusicEvent.Navigate(Destination.SEARCH)) } }
-            Spacer(Modifier.height(22.dp)); Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Pill(tr(Res.string.all),!s.favoritesOnly) { if(s.favoritesOnly) send(MusicEvent.ToggleFilter) }; Pill(tr(Res.string.favorites),s.favoritesOnly) { send(MusicEvent.ToggleFilter) } }
-            Spacer(Modifier.height(14.dp)); Row(verticalAlignment=Alignment.CenterVertically) { Text(tr(Res.string.recent),Modifier.weight(1f),fontSize=12.sp,color=Muted); IconAction("grid",tr(Res.string.grid)) { send(MusicEvent.ToggleGrid) } }
-            Row(Modifier.fillMaxWidth().testTag("liked_playlist").clickable { send(MusicEvent.Navigate(Destination.FAVORITES)) }.padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                HeartTile(Modifier.size(65.dp)); Column(Modifier.padding(start=15.dp)) { Text(tr(Res.string.liked),color=Red,fontWeight=FontWeight.SemiBold,fontSize=15.sp); Text("${s.tracks.count { it.favorite }} ${tr(Res.string.songs)}",color=Muted,fontSize=12.sp,modifier=Modifier.padding(top=6.dp)) }
+            PabloBrandHeader(tr(Res.string.library),"search",tr(Res.string.search)) {
+                send(MusicEvent.Navigate(Destination.SEARCH))
             }
+            Row(Modifier.padding(top=18.dp).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                listOf("all" to tr(Res.string.all),"albums" to tr(Res.string.albums),"artists" to tr(Res.string.artists),"playlists" to tr(Res.string.playlists)).forEach { (key,label) ->
+                    PabloFilterChip(label,section==key) { section=key }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top=14.dp),verticalAlignment=Alignment.CenterVertically) {
+                PabloFilterChip(tr(Res.string.favorites),s.favoritesOnly) { send(MusicEvent.ToggleFilter) }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick=importMusic,enabled=!importing) { Text(tr(if(importing) Res.string.importing else Res.string.import_music)) }
+                IconAction("grid",tr(Res.string.grid)) { send(MusicEvent.ToggleGrid) }
+            }
+            if(section=="all" || section=="playlists") PabloCollectionRow(tr(Res.string.liked),"${s.tracks.count { it.favorite }} ${tr(Res.string.songs)}",
+                Modifier.testTag("liked_playlist"),artwork={ HeartTile(Modifier.size(56.dp)) }) { send(MusicEvent.Navigate(Destination.FAVORITES)) }
+            if(section=="all" || section=="playlists") s.library.playlists.forEach { playlist ->
+                PabloCollectionRow(playlist.name,"${playlist.trackIds.size} ${tr(Res.string.songs)}",artwork={ HeartTile(Modifier.size(56.dp)) }) { send(MusicEvent.OpenPlaylist(playlist.id)) }
+            }
+            if(section=="playlists") TextButton(onClick={send(MusicEvent.Navigate(Destination.PLAYLISTS))},modifier=Modifier.testTag("open_playlists")) { Text(tr(Res.string.new_playlist)) }
         }
-        if(s.grid) items(tracks.chunked(2)) { row -> Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) { row.forEach { t -> Column(Modifier.weight(1f).padding(bottom=18.dp).clickable { send(MusicEvent.Play(t)); send(MusicEvent.Expand(true)) }) { Art(t.cover,Modifier.fillMaxWidth().aspectRatio(1f)); Text(t.album,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,modifier=Modifier.padding(top=8.dp)); Text(t.artist,color=Muted,fontSize=11.sp,maxLines=1) } }; if(row.size==1) Spacer(Modifier.weight(1f)) } }
-        else items(tracks,key={it.id}) { TrackRow(it,s.current?.id==it.id,send) }
+        if(section=="all" || section=="albums") items(albums,key={it.album}) { album ->
+            PabloCollectionRow(album.album,"${tracks.count { it.album==album.album }} ${tr(Res.string.songs)}",artwork={ Art(album.cover,Modifier.size(56.dp)) }) { send(MusicEvent.OpenAlbum(album.album)) }
+        }
+        if(section=="all" || section=="artists") items(artists,key={it}) { artist ->
+            val art=tracks.first { artist in it.artist.split(',').map(String::trim) }.cover
+            PabloCollectionRow(artist,tr(Res.string.artists),artwork={ Art(art,Modifier.size(56.dp)) }) { send(MusicEvent.OpenArtist(artist)) }
+        }
+        if(section=="all" && !s.grid) items(tracks,key={it.id}) { PabloSongRow(it,s.current?.id==it.id,send) }
+        if(section=="all" && s.grid) items(tracks.chunked(2)) { row -> Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) { row.forEach { t -> Column(Modifier.weight(1f).padding(bottom=18.dp).clickable { send(MusicEvent.Play(t)); send(MusicEvent.Expand(true)) }) { Art(t.cover,Modifier.fillMaxWidth().aspectRatio(1f)); Text(t.title,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,modifier=Modifier.padding(top=8.dp)); Text(t.artist,color=Muted,fontSize=11.sp,maxLines=1) } }; if(row.size==1) Spacer(Modifier.weight(1f)) } }
     }
 }
 @Composable private fun Favorites(s:MusicState,send:(MusicEvent)->Unit) {
@@ -161,44 +178,27 @@ fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications:
             Text(tr(Res.string.liked),fontSize=31.sp,fontWeight=FontWeight.Black); Spacer(Modifier.height(8.dp))
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("${tracks.size} ${tr(Res.string.songs)}",Modifier.weight(1f),color=Muted,fontSize=12.sp)
-                FloatingActionButton(onClick={tracks.firstOrNull()?.let { send(MusicEvent.Play(it)) }},containerColor=Red,shape=CircleShape) { Glyph("play") }
+                PabloPlayButton(enabled=tracks.isNotEmpty()) { send(MusicEvent.PlayCollection(tracks)) }
             }
-            Spacer(Modifier.height(22.dp)); if(tracks.isEmpty()) Empty(tr(Res.string.liked),tr(Res.string.favorites_empty))
+            Spacer(Modifier.height(22.dp)); if(tracks.isEmpty()) PabloEmptyState(tr(Res.string.liked),tr(Res.string.favorites_empty))
         }
-        items(tracks,key={it.id}) { TrackRow(it,s.current?.id==it.id,send) }
-    }
-}
-@Composable private fun TrackRow(t:Track,active:Boolean,send:(MusicEvent)->Unit) {
-    Row(Modifier.fillMaxWidth().testTag("track_${t.id}").clickable { send(MusicEvent.Play(t)) }.padding(vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
-        Art(t.cover,Modifier.size(52.dp)); Column(Modifier.weight(1f).padding(horizontal=13.dp)) {
-            Text(t.title,fontSize=14.sp,fontWeight=FontWeight.Medium,color=if(active) Red else Color.White,maxLines=1,overflow=TextOverflow.Ellipsis)
-            Text(t.artist,color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=5.dp))
-        }
-        IconAction("heart",tr(if(t.favorite) Res.string.remove_favorite else Res.string.add_favorite),if(t.favorite) Red else Color(0xFF55555C)) { send(MusicEvent.Favorite(t.id)) }
-    }
-}
-@Composable private fun MiniPlayer(t:Track,playing:Boolean,send:(MusicEvent)->Unit) {
-    Column(Modifier.padding(horizontal=8.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF39272C)).testTag("mini_player").clickable { send(MusicEvent.Expand(true)) }) {
-        Row(Modifier.fillMaxWidth().padding(7.dp),verticalAlignment=Alignment.CenterVertically) {
-            Art(t.cover,Modifier.size(41.dp)); Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text(t.title,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis); Text(t.artist,color=Muted,fontSize=10.sp,maxLines=1) }
-            IconAction("heart",tr(if(t.favorite) Res.string.remove_favorite else Res.string.add_favorite),if(t.favorite) Red else Muted) { send(MusicEvent.Favorite(t.id)) }
-            IconAction(if(playing) "pause" else "play",tr(if(playing) Res.string.pause else Res.string.play)) { send(MusicEvent.TogglePlay) }
-        }
-        Box(Modifier.padding(horizontal=8.dp).fillMaxWidth().height(2.dp).background(Color(0xFF66565D)))
+        items(tracks,key={it.id}) { PabloSongRow(it,s.current?.id==it.id,send) }
     }
 }
 private fun time(seconds:Int)="${seconds/60}:${(seconds%60).toString().padStart(2,'0')}"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun Player(s:MusicState,send:(MusicEvent)->Unit) {
     val t=s.current ?: return
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF702536),Color(0xFF22171D),Background))).verticalScroll(rememberScrollState()).padding(24.dp).testTag("full_player")) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF422E48),Color(0xFF211B25),Background))).verticalScroll(rememberScrollState()).padding(horizontal=24.dp, vertical=16.dp).testTag("full_player")) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             IconAction("down",tr(Res.string.close)) { send(MusicEvent.Expand(false)) }
             Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) { Text(tr(Res.string.playing_from),fontSize=9.sp,letterSpacing=1.sp,color=Muted); Text("PabloStify",fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=5.dp)) }
-            Box(Modifier.size(48.dp))
+            Box(Modifier.testTag("open_queue")) {
+                IconAction("library",tr(Res.string.queue)) { send(MusicEvent.Navigate(Destination.QUEUE)) }
+            }
         }
-        Spacer(Modifier.height(40.dp)); Art(t.cover,Modifier.fillMaxWidth().aspectRatio(1f))
-        Spacer(Modifier.height(32.dp)); Row(verticalAlignment=Alignment.CenterVertically) {
+        Spacer(Modifier.height(24.dp)); Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) { Art(t.cover,Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(4.dp))) }
+        Spacer(Modifier.height(22.dp)); Row(verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Text(t.title,fontSize=23.sp,fontWeight=FontWeight.Bold,maxLines=2); Text(t.artist,fontSize=15.sp,color=Muted,modifier=Modifier.padding(top=7.dp)) }
             IconAction("heart",tr(if(t.favorite) Res.string.remove_favorite else Res.string.add_favorite),if(t.favorite) Red else Muted) { send(MusicEvent.Favorite(t.id)) }
         }
@@ -215,23 +215,28 @@ private fun time(seconds:Int)="${seconds/60}:${(seconds%60).toString().padStart(
             IconAction("next",tr(Res.string.next)) { send(MusicEvent.Next) }
             IconAction("repeat",tr(Res.string.repeat),if(s.repeat) Red else Muted) { send(MusicEvent.ToggleRepeat) }
         }
-        Text(tr(if(t.previewUrl.startsWith("asset://")) Res.string.local_full_audio else Res.string.demo_audio),fontSize=11.sp,color=Muted,lineHeight=17.sp,modifier=Modifier.background(Color.White.copy(alpha=.04f),RoundedCornerShape(12.dp)).padding(14.dp))
+        if(s.playback.preparing) Text(tr(Res.string.preparing),color=Muted)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+            TextButton(onClick={send(MusicEvent.ToggleRepeat)}) { Text(tr(when(s.playback.repeat) { org.ucb.pablostify.music.domain.model.RepeatMode.OFF -> Res.string.repeat_off; org.ucb.pablostify.music.domain.model.RepeatMode.ALL -> Res.string.repeat_all; else -> Res.string.repeat_one })) }
+            IconAction("library",tr(Res.string.queue)) { send(MusicEvent.Navigate(Destination.QUEUE)) }
+        }
+        SleepControls(s,send)
+        Text(tr(if(t.previewUrl.startsWith("asset://") || t.previewUrl.startsWith("file://")) Res.string.local_full_audio else Res.string.preview_audio),fontSize=11.sp,color=Muted,lineHeight=17.sp,modifier=Modifier.background(Color.White.copy(alpha=.04f),RoundedCornerShape(12.dp)).padding(14.dp))
     }
 }
-@Composable private fun Empty(title:String,body:String) { Column(Modifier.padding(vertical=35.dp)) { Text(title,fontWeight=FontWeight.Bold,fontSize=18.sp); Text(body,color=Muted,fontSize=13.sp,modifier=Modifier.padding(top=8.dp)) } }
 @Composable private fun Settings(s:MusicState,send:(MusicEvent)->Unit,request:()->Unit,language:(String)->Unit) {
     val body=tr(Res.string.notification_body); val denied=tr(Res.string.notification_denied)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
         IconAction("back",tr(Res.string.back)) { send(MusicEvent.Navigate(Destination.HOME)) }
-        Heading(tr(Res.string.settings)); Section(tr(Res.string.language))
-        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) { Pill("Español") { language("es") }; Pill("English") { language("en") } }
-        Section(tr(Res.string.connections)); Text(tr(when(s.config.source) { "firebase"->Res.string.firebase_active; "cache"->Res.string.firebase_cache; else->Res.string.local_mode }),color=Red,fontSize=14.sp)
+        PabloHeading(tr(Res.string.settings)); TextButton(onClick={send(MusicEvent.Navigate(Destination.ACCOUNT))}) { Text(tr(Res.string.account)) }; PabloSection(tr(Res.string.language))
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) { PabloFilterChip("Español") { language("es") }; PabloFilterChip("English") { language("en") } }
+        PabloSection(tr(Res.string.connections)); Text(tr(when(s.config.source) { "firebase"->Res.string.firebase_active; "cache"->Res.string.firebase_cache; else->Res.string.local_mode }),color=Red,fontSize=14.sp)
         Spacer(Modifier.height(8.dp)); Text(tr(if(s.catalogSynced) Res.string.firestore_synced else Res.string.firestore_local),color=if(s.catalogSynced) Red else Muted,fontSize=14.sp)
         Spacer(Modifier.height(18.dp)); Text(tr(Res.string.rest_info),fontSize=14.sp,lineHeight=22.sp)
         Spacer(Modifier.height(12.dp)); Text(tr(Res.string.storage_info),color=Muted,fontSize=13.sp,lineHeight=20.sp)
         Spacer(Modifier.height(18.dp)); Text(tr(Res.string.localise_info),color=Muted,fontSize=13.sp,lineHeight=20.sp)
-        Section(tr(Res.string.notification)); OutlinedButton(onClick=request) { Text(tr(Res.string.permission)) }
+        PabloSection(tr(Res.string.notification)); OutlinedButton(onClick=request) { Text(tr(Res.string.permission)) }
         Button(onClick={send(MusicEvent.Notify("PabloStify",body,denied))},modifier=Modifier.testTag("test_notification")) { Text(tr(Res.string.notification)) }
-        Section(tr(Res.string.demo)); Text(tr(Res.string.demo_audio),color=Muted,fontSize=13.sp,lineHeight=20.sp)
+        PabloSection(tr(Res.string.demo)); Text(tr(Res.string.demo_audio),color=Muted,fontSize=13.sp,lineHeight=20.sp)
     }
 }

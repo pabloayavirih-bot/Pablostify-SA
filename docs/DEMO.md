@@ -1,22 +1,39 @@
 # Guion de demostración (5–7 minutos)
 
-1. Abrir PabloStify en Android. Mostrar Inicio y explicar la adaptación del Figma: navegación inferior, tarjetas, minirreproductor, tema oscuro y acento rojo.
-2. Biblioteca → Tus me gusta. Quitar un favorito, volver, cerrar y reabrir la app. Mostrar que Room conserva el cambio. Volver a guardar la canción con el corazón.
-3. Buscar `Silence` para demostrar filtrado local. Después buscar un artista y pulsar Buscar en línea. Mostrar petición Ktor y nuevas canciones en Room. Esta parte necesita Internet.
-4. Elegir **Moscow Mule** en Inicio o Biblioteca y abrir el minirreproductor. Mostrar portada, duración 4:12, reproducción, pausa y seek sin conexión. Es el M4A completo proporcionado por el usuario. Las otras pistas del mockup usan un instrumental original de 30 s; los resultados online reproducen previews del proveedor.
-5. Ajustes → Permitir notificaciones → Probar notificación. Desplegar el panel de Android y tocar la notificación para regresar a la app.
-6. Ajustes → English → Español. Mostrar `composeResources/values*` y la tarea Localise. Si la cuenta no está configurada, indicar expresamente que la sincronización sigue pendiente.
-7. Mostrar `shared/music/domain`, `data`, `presentation` y módulos Koin. Explicar que domain no importa Android, Ktor ni Room.
-8. Ejecutar pruebas locales y abrir los reportes HTML. Si hay dispositivo, ejecutar también connectedDebugAndroidTest.
-9. Firebase: mostrar `show_recommendations=true` publicado en Remote Config y la sección «Discover something new» visible. Explicar la prueba grabada: se publicó `false`, el emulador ocultó la sección y la prueba instrumentada lo leyó; al restaurar `true` reapareció. Usar las capturas y logs de `demo/emulador/`.
+## Preparación
 
-## Material de apoyo
+1. Abrir el proyecto en Android Studio y ejecutar `androidApp` en el AVD `PabloStify_Demo` (Android 15/API 35) o en un teléfono.
+2. Si es un checkout nuevo, agregar `androidApp/google-services.json` del proyecto Firebase configurado. La demo local de música funciona sin Firebase; Remote Config y Firestore necesitan conexión.
+3. Las capturas de `demo/emulador/` sirven como respaldo visual de pantallas y Remote Config; mostrar la app en vivo cuando el AVD esté disponible.
 
-- `docs/ANALISIS_DOCENTE.md`: comparación con los ejemplos del profesor.
-- `docs/CONEXIONES.md`: recorrido REST, Firebase y Localise.
-- `docs/REQUISITOS.md`: evidencia para cada criterio.
-- `demo/`: capturas generadas desde pruebas UI locales si la ejecución está disponible. Son capturas de la implementación, no el PDF.
-- `androidApp/build/reports/tests/testDebugUnitTest/index.html`: UI local y Room.
-- `shared/build/reports/tests/testAndroidHostTest/index.html`: lógica y REST.
+## Recorrido
 
-En este equipo el usuario instaló Android Emulator Hypervisor Driver 2.2 y se verificó que está operativo. El AVD `PabloStify_Demo` ejecuta Android 15 API 35 en una ventana visible. Las seis pruebas instrumentadas pasaron, incluida la reproducción real del M4A local. Ver `docs/reports/emulator/index.html` y `demo/emulador/moscow-mule-reproduciendo.png`. No se cambiaron opciones de seguridad de Windows.
+1. **Inicio y Figma (30 s).** Mostrar degradado morado, mosaico de accesos rápidos, lanzamiento del catálogo, álbum y minirreproductor. Explicar el acento rojo propio de PabloStify.
+2. **Buscar (30 s).** Mostrar géneros construidos desde el catálogo, buscar “Moscow Mule” y abrir una canción. La consulta en línea por artista necesita Internet y devuelve las vistas previas disponibles del proveedor.
+3. **Biblioteca (45 s).** Cambiar Todo/Álbumes/Artistas/Playlists, abrir *Un Verano Sin Ti* y entrar a un artista. Favoritos y biblioteca se conservan localmente.
+4. **Playlist y cola (60 s).** Crear una playlist; desde ella añadir dos pistas, cambiar el orden y quitar una. Abrir las opciones de una canción para agregarla a la cola y mostrar su pantalla.
+5. **Reproductor (60 s).** Reproducir “Moscow Mule”, mostrar portada, progreso, seek, aleatorio, repetir, minirreproductor y cola. El catálogo contiene 11 MP3 locales y se reproduce sin conexión; la prueba instrumentada confirmó decodificación, seek y avance para las once pistas.
+6. **Segundo plano y notificación (45 s).** Iniciar reproducción y enviar la app al fondo. La prueba instrumentada confirmó que avanza la posición y que la sesión multimedia muestra la notificación de la pista. El teléfono físico no se ha validado.
+7. **Firebase Remote Config (45 s).** Mostrar la sección de recomendaciones con `show_recommendations=true`; consultar `docs/VALIDACION.md` y las capturas `remote-config-false.png`/`remote-config-true.png` para explicar el cambio probado desde consola.
+8. **Importación y cuenta (60 s).** Desde Biblioteca importar un MP3 del teléfono, comprobar etiquetas y portada y reiniciar la app. En Cuenta, registrarse con un correo de demostración propio, subir la copia, salir, volver a entrar y recuperar playlists, favoritos e historial. Las canciones importadas se deben volver a importar en cada dispositivo; no se suben a Firebase. `LocalImportFlowTest` y `FirebaseAccountIntegrationTest` documentan las verificaciones automatizadas.
+9. **Arquitectura y pruebas (45 s).** Mostrar `shared/.../music/domain`, `data`, `presentation`, Koin y `MusicState`/`MusicEvent`. Ejecutar pruebas locales e instrumentadas con los comandos de abajo.
+10. **Localise (15 s).** Mostrar el selector y recursos ES/EN. Aclarar que la descarga desde Loco queda pendiente de disponer de `LOCO_API_KEY`; no presentar el cambio local de idioma como sincronización remota.
+
+## Comandos de validación
+
+```powershell
+$env:JAVA_HOME='C:/Program Files/Android/Android Studio/jbr'
+.\gradlew.bat :shared:testAndroidHostTest :androidApp:testDebugUnitTest
+.\gradlew.bat :androidApp:connectedDebugAndroidTest
+.\scripts\verify-resources.ps1
+```
+
+El segundo comando requiere un AVD o teléfono conectado. Los informes quedan en `shared/build/reports/tests/` y `androidApp/build/reports/`.
+
+## Evidencias
+
+- `demo/emulador/inicio.png`: inicio y catálogo.
+- `demo/emulador/moscow-mule-inicio.png`, `moscow-mule-lista.png`, `moscow-mule-reproductor.png`, `moscow-mule-reproduciendo.png`: navegación y reproductor.
+- `demo/emulador/remote-config-false.png`, `remote-config-true.png`, `firebase-live-false.txt`, `firebase-live-true.txt`: Remote Config publicado y comprobado.
+- `docs/VALIDACION.md`: resultados y límites de las pruebas.
+- `docs/REQUISITOS.md`: relación con la rúbrica.

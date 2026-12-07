@@ -24,7 +24,7 @@ class AndroidAudioPlayer(private val context: Context) : AudioPlayer {
             player = MediaPlayer().apply {
                 if (track.previewUrl.startsWith("asset://")) {
                     val assetName = track.previewUrl.removePrefix("asset://")
-                    require(assetName == "moscow_mule.m4a") { "Unknown local audio asset" }
+                    require(assetName.matches(Regex("[a-z0-9_]+\\.(mp3|m4a)"))) { "Invalid local audio asset" }
                     context.assets.openFd(assetName).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
                 } else if (track.previewUrl.isBlank()) {
                     context.assets.openFd("demo_loop.wav").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
