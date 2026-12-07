@@ -21,9 +21,11 @@ val Red = Color(0xFFEF394C)
 val Background = Color(0xFF101012)
 val Surface = Color(0xFF242426)
 val Muted = Color(0xFFA6A6AF)
+val BrandGradient = Brush.verticalGradient(listOf(Color(0xFF49202D), Background), endY = 700f)
+val PlayerGradient = Brush.verticalGradient(listOf(Color(0xFF582735), Color(0xFF251B20), Background))
 @Composable fun PabloTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Red, secondary = Red, background = Background,
-        surface = Surface, onPrimary = Color.White)) {
+        surface = Surface, onPrimary = Color.White, tertiary = Red, surfaceTint = Red, primaryContainer = Color(0xFF49202D), secondaryContainer = Color(0xFF39272C))) {
         CompositionLocalProvider(LocalContentColor provides Color.White, content = content)
     }
 }

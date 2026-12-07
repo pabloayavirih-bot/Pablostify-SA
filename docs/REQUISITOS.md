@@ -14,6 +14,8 @@ Los estados de conexión y ejecución deben comprobarse con `VALIDACION.md`; la 
 | Ktor REST y/o Room | 5 | iTunes Search API con DTO y mapeo; Room con Flow y favoritos persistentes. |
 | Notificaciones internas o externas Firebase | 5 | NotificationManager, canal y permiso POST_NOTIFICATIONS; demo manual en Ajustes. Se eligió la variante interna. |
 | Recursos con Localise | 5 | Proyecto Loco PabloStify con 110 recursos en `en` y `es`; importación y descarga real por API, clave de lectura local, tarea `downloadLocaliseTranslations` y verificación de recursos. |
-| Demo | 10 | APK debug, guion DEMO y capturas de ejecución si están disponibles. Confirmar ejecución final en teléfono/emulador. |
+| Demo | 10 | APK debug instalado y abierto en `emulator-5554`, guion `docs/DEMO.md` y capturas en `demo/` y `demo/emulador/`. |
 
 No se garantiza una nota. Remote Config y la sincronización con Localise se verificaron contra los servicios reales.
+
+Auditoría del 7 de diciembre de 2026: `:shared:testAndroidHostTest`, `:androidApp:testDebugUnitTest`, `:androidApp:connectedDebugAndroidTest` y `:androidApp:assembleDebug` pasaron juntos: 11 + 6 + 13 pruebas, 0 fallos. `scripts/verify-resources.ps1` confirmó 110 claves completas en español e inglés. El APK se reinstaló y abrió en el emulador tras la suite. La sigla «DS» se interpreta como Design System porque la rúbrica no la desarrolla; conviene confirmar esa interpretación con el docente.

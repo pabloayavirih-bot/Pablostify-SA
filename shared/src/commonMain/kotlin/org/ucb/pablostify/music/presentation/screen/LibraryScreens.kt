@@ -38,7 +38,7 @@ import org.ucb.pablostify.music.presentation.viewmodel.*
 @Composable internal fun PlaylistsScreen(s:MusicState,send:(MusicEvent)->Unit) {
     var creating by remember { mutableStateOf(false) }
     if(creating) NameDialog("",{creating=false}) { send(MusicEvent.CreatePlaylist(it)); creating=false }
-    LazyColumn(Modifier.fillMaxSize().testTag("playlists_screen").background(Brush.verticalGradient(listOf(Color(0xFF302137),Background),endY=650f)),contentPadding=PaddingValues(20.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("playlists_screen").background(BrandGradient),contentPadding=PaddingValues(20.dp)) {
         item {
             Back(send,tr(Res.string.playlists))
             Row(Modifier.fillMaxWidth().padding(vertical=18.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -80,13 +80,13 @@ import org.ucb.pablostify.music.presentation.viewmodel.*
             }
         }
     },confirmButton={TextButton(onClick={adding=false}) { Text(tr(Res.string.close)) }})
-    LazyColumn(Modifier.fillMaxSize().testTag("collection_screen").background(Brush.verticalGradient(listOf(Color(0xFF302137),Background),endY=700f)),contentPadding=PaddingValues(20.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("collection_screen").background(BrandGradient),contentPadding=PaddingValues(20.dp)) {
         item {
             Back(send,playlist?.name ?: s.collectionTitle)
             tracks.firstOrNull()?.let { track ->
-                Box(Modifier.fillMaxWidth().padding(top=22.dp,bottom=20.dp),contentAlignment=Alignment.Center) { Art(track.cover,Modifier.size(220.dp)) }
+                Box(Modifier.fillMaxWidth().padding(top=18.dp,bottom=16.dp),contentAlignment=Alignment.Center) { Art(track.cover,Modifier.size(190.dp)) }
             }
-            Text(playlist?.name ?: s.collectionTitle,fontSize=29.sp,fontWeight=FontWeight.Black)
+            Text(playlist?.name ?: s.collectionTitle,fontSize=25.sp,fontWeight=FontWeight.Bold)
             Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=18.dp),verticalAlignment=Alignment.CenterVertically) {
                 Text("${tracks.size} ${tr(Res.string.songs)}",Modifier.weight(1f),color=Muted)
                 Box(Modifier.testTag("play_collection")) { PabloPlayButton(enabled=tracks.isNotEmpty()) { send(MusicEvent.PlayCollection(tracks)) } }
@@ -122,7 +122,7 @@ import org.ucb.pablostify.music.presentation.viewmodel.*
     },confirmButton={TextButton(onClick={send(MusicEvent.Options(null))}) { Text(tr(Res.string.close)) }})
 }
 @Composable internal fun QueueScreen(s:MusicState,send:(MusicEvent)->Unit) {
-    LazyColumn(Modifier.fillMaxSize().testTag("queue_screen").background(Brush.verticalGradient(listOf(Color(0xFF302137),Background),endY=650f)),contentPadding=PaddingValues(20.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("queue_screen").background(BrandGradient),contentPadding=PaddingValues(20.dp)) {
         item {
             Back(send,tr(Res.string.queue))
             Text("${s.playback.queue.size} ${tr(Res.string.songs)}",color=Muted,modifier=Modifier.padding(vertical=18.dp))
@@ -151,7 +151,7 @@ import org.ucb.pablostify.music.presentation.viewmodel.*
     if(restore) AlertDialog(onDismissRequest={restore=false},text={Text(tr(Res.string.backup_confirm))},
         confirmButton={TextButton(onClick={send(MusicEvent.Download); restore=false}) { Text(tr(Res.string.backup_download)) }},
         dismissButton={TextButton(onClick={restore=false}) { Text(tr(Res.string.cancel)) }})
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).testTag("account_screen")) {
+    Column(Modifier.fillMaxSize().background(BrandGradient).verticalScroll(rememberScrollState()).padding(20.dp).testTag("account_screen")) {
         Back(send,tr(Res.string.account)); Spacer(Modifier.height(16.dp))
         if(s.email==null) {
             OutlinedTextField(email,{email=it},label={Text(tr(Res.string.email))},singleLine=true,modifier=Modifier.fillMaxWidth())

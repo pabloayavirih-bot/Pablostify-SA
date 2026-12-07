@@ -33,7 +33,7 @@ fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications:
         }
         else Scaffold(containerColor=Background, snackbarHost={ SnackbarHost(snackbar) }, bottomBar={
             Column {
-                s.current?.let { PabloMiniPlayer(it,s.playing,send) }
+                s.current?.let { PabloMiniPlayer(it,s.playing,send,s.progress) }
                 PabloBottomNav(s.destination,send)
             }
         }) { padding ->
@@ -56,12 +56,12 @@ fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications:
 @Composable private fun Home(s: MusicState, send: (MusicEvent)->Unit) {
     val recent=s.library.recentIds.mapNotNull { id -> s.tracks.find { it.id==id } }
     val featured=recent.firstOrNull() ?: s.tracks.firstOrNull()
-    LazyColumn(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF32203F),Background),endY=700f)),contentPadding=PaddingValues(20.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(BrandGradient),contentPadding=PaddingValues(20.dp)) {
         item {
             PabloBrandHeader("PabloStify","settings",tr(Res.string.settings)) {
                 send(MusicEvent.Navigate(Destination.SETTINGS))
             }
-            PabloSection(tr(Res.string.greeting))
+            Text(tr(Res.string.greeting), fontSize=20.sp, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=12.dp,bottom=14.dp))
             val album=s.tracks.firstOrNull()
             val shortcuts=listOf(tr(Res.string.liked),tr(Res.string.playlists),album?.album ?: tr(Res.string.albums),tr(Res.string.recent))
             shortcuts.chunked(2).forEachIndexed { row, pair ->
@@ -77,14 +77,35 @@ fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications:
                     }
                 }
             }
-            featured?.let { t ->
-                PabloSection(tr(Res.string.discover))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Surface).clickable { send(MusicEvent.Play(t)); send(MusicEvent.Expand(true)) },verticalAlignment=Alignment.CenterVertically) {
-                    Art(t.cover,Modifier.size(105.dp)); Column(Modifier.weight(1f).padding(12.dp)) { Text(t.title,fontWeight=FontWeight.Bold,maxLines=1); Text(t.artist,color=Muted,fontSize=12.sp,maxLines=1) }; Glyph("play",Red,Modifier.size(24.dp))
+            album?.let { t ->
+                val albumTracks=s.tracks.filter { it.album==t.album }
+                PabloSection(tr(Res.string.albums))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Surface).clickable { send(MusicEvent.OpenAlbum(t.album)) }.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Art(t.cover,Modifier.size(104.dp))
+                    Column(Modifier.weight(1f).padding(start=14.dp)) {
+                        Text(t.album,fontSize=19.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Text(t.artist,color=Muted,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=6.dp))
+                        Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Text("${albumTracks.size} ${tr(Res.string.songs)}",Modifier.weight(1f),color=Muted,fontSize=11.sp)
+                            PabloPlayButton(enabled=albumTracks.isNotEmpty()) { send(MusicEvent.PlayCollection(albumTracks)) }
+                        }
+                    }
                 }
             }
-            PabloSection(tr(Res.string.albums))
-            AlbumShelf(s,send)
+            PabloSection(tr(Res.string.music))
+            LazyRow(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                items(s.tracks,key={it.id}) { t ->
+                    Column(Modifier.width(132.dp).clickable { send(MusicEvent.Play(t)); send(MusicEvent.Expand(true)) }) {
+                        Art(t.cover,Modifier.size(132.dp))
+                        Text(t.title,fontWeight=FontWeight.SemiBold,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=8.dp))
+                        Text(t.artist,color=Muted,fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=3.dp))
+                    }
+                }
+            }
+            if(s.tracks.distinctBy { it.album }.size>1) {
+                PabloSection(tr(Res.string.albums))
+                AlbumShelf(s,send)
+            }
         }
         if(s.config.recommendations) item {
             PabloSection(tr(Res.string.discover))
@@ -105,9 +126,9 @@ fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications:
 }
 @Composable private fun Search(s: MusicState,send:(MusicEvent)->Unit) {
     val filtered=FilterTracksUseCase()(s.tracks,s.query)
-    LazyColumn(contentPadding=PaddingValues(20.dp),modifier=Modifier.fillMaxSize()) {
+    LazyColumn(contentPadding=PaddingValues(20.dp),modifier=Modifier.fillMaxSize().background(BrandGradient)) {
         item {
-            PabloHeading(tr(Res.string.search)); Spacer(Modifier.height(20.dp))
+            PabloBrandHeader(tr(Res.string.search),"settings",tr(Res.string.settings)) { send(MusicEvent.Navigate(Destination.SETTINGS)) }; Spacer(Modifier.height(20.dp))
             OutlinedTextField(value=s.query,onValueChange={send(MusicEvent.Query(it))},placeholder={Text(tr(Res.string.search_hint),fontSize=13.sp)},singleLine=true,leadingIcon={Glyph("search",Color.DarkGray)},modifier=Modifier.fillMaxWidth().testTag("search_input"),shape=RoundedCornerShape(5.dp),colors=OutlinedTextFieldDefaults.colors(focusedContainerColor=Color.White,unfocusedContainerColor=Color.White,focusedTextColor=Color.Black,unfocusedTextColor=Color.Black,focusedPlaceholderColor=Color.DarkGray,unfocusedPlaceholderColor=Color.DarkGray))
             Spacer(Modifier.height(12.dp))
             if(s.query.length>=2) Button(onClick={send(MusicEvent.SearchOnline)},enabled=!s.loading,modifier=Modifier.testTag("search_online")) { Text(tr(if(s.loading) Res.string.loading else Res.string.online)) }
@@ -135,7 +156,7 @@ fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications:
     var section by remember { mutableStateOf("all") }
     val albums=tracks.distinctBy { it.album }
     val artists=tracks.flatMap { track -> track.artist.split(',').map(String::trim) }.distinct()
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(20.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(BrandGradient),contentPadding=PaddingValues(20.dp)) {
         item {
             PabloBrandHeader(tr(Res.string.library),"search",tr(Res.string.search)) {
                 send(MusicEvent.Navigate(Destination.SEARCH))
@@ -171,7 +192,7 @@ fun MusicScreen(s: MusicState, send: (MusicEvent) -> Unit, requestNotifications:
 }
 @Composable private fun Favorites(s:MusicState,send:(MusicEvent)->Unit) {
     val tracks=s.tracks.filter { it.favorite }
-    LazyColumn(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8E2037),Background),endY=650f)),contentPadding=PaddingValues(20.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(BrandGradient),contentPadding=PaddingValues(20.dp)) {
         item {
             IconAction("back",tr(Res.string.back)) { send(MusicEvent.Navigate(Destination.LIBRARY)) }
             Spacer(Modifier.height(18.dp)); HeartTile(Modifier.size(110.dp)); Spacer(Modifier.height(25.dp))
@@ -189,44 +210,52 @@ private fun time(seconds:Int)="${seconds/60}:${(seconds%60).toString().padStart(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun Player(s:MusicState,send:(MusicEvent)->Unit) {
     val t=s.current ?: return
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF422E48),Color(0xFF211B25),Background))).verticalScroll(rememberScrollState()).padding(horizontal=24.dp, vertical=16.dp).testTag("full_player")) {
+    var details by remember { mutableStateOf(false) }
+    var seeking by remember(t.id) { mutableStateOf<Float?>(null) }
+    if(details) AlertDialog(onDismissRequest={details=false},title={Text(t.title)},text={
+        Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Text(t.artist,color=Muted)
+            Text(t.album)
+            Text(tr(if(t.previewUrl.startsWith("asset://") || t.previewUrl.startsWith("file://")) Res.string.local_full_audio else Res.string.preview_audio),color=Muted)
+        }
+    },confirmButton={TextButton(onClick={details=false}) { Text(tr(Res.string.close)) }})
+    Column(Modifier.fillMaxSize().background(PlayerGradient).verticalScroll(rememberScrollState()).padding(horizontal=24.dp, vertical=16.dp).testTag("full_player")) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             IconAction("down",tr(Res.string.close)) { send(MusicEvent.Expand(false)) }
-            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) { Text(tr(Res.string.playing_from),fontSize=9.sp,letterSpacing=1.sp,color=Muted); Text("PabloStify",fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=5.dp)) }
+            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) { Text(tr(Res.string.playing_from),fontSize=9.sp,letterSpacing=1.sp,color=Muted); Text(t.album,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(top=5.dp)) }
             Box(Modifier.testTag("open_queue")) {
                 IconAction("library",tr(Res.string.queue)) { send(MusicEvent.Navigate(Destination.QUEUE)) }
             }
         }
-        Spacer(Modifier.height(24.dp)); Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) { Art(t.cover,Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(4.dp))) }
+        Spacer(Modifier.height(24.dp)); Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) { Art(t.cover,Modifier.widthIn(max=380.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp))) }
         Spacer(Modifier.height(22.dp)); Row(verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Text(t.title,fontSize=23.sp,fontWeight=FontWeight.Bold,maxLines=2); Text(t.artist,fontSize=15.sp,color=Muted,modifier=Modifier.padding(top=7.dp)) }
             IconAction("heart",tr(if(t.favorite) Res.string.remove_favorite else Res.string.add_favorite),if(t.favorite) Red else Muted) { send(MusicEvent.Favorite(t.id)) }
         }
-        Spacer(Modifier.height(15.dp)); Slider(value=s.progress,onValueChange={send(MusicEvent.Seek(it))},
+        Spacer(Modifier.height(15.dp)); Slider(value=seeking ?: s.progress,onValueChange={seeking=it},onValueChangeFinished={seeking?.let { send(MusicEvent.Seek(it)) }; seeking=null},
             thumb={ Box(Modifier.size(12.dp).background(Color.White,CircleShape)) },
             track={ state -> SliderDefaults.Track(sliderState=state,modifier=Modifier.height(3.dp),thumbTrackGapSize=0.dp,drawStopIndicator=null,
                 colors=SliderDefaults.colors(activeTrackColor=Red,inactiveTrackColor=Color(0xFF66545D))) },
             colors=SliderDefaults.colors(thumbColor=Color.White,activeTrackColor=Red))
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) { Text(time(s.position),fontSize=11.sp,color=Muted); Text(time(s.duration),fontSize=11.sp,color=Muted) }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) { Text(time(seeking?.let { (it*s.duration).toInt() } ?: s.position),fontSize=11.sp,color=Muted); Text(time(s.duration),fontSize=11.sp,color=Muted) }
         Row(Modifier.fillMaxWidth().padding(vertical=18.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
             IconAction("shuffle",tr(Res.string.shuffle),if(s.shuffle) Red else Muted) { send(MusicEvent.ToggleShuffle) }
             IconAction("previous",tr(Res.string.previous)) { send(MusicEvent.Previous) }
             FilledIconButton(onClick={send(MusicEvent.TogglePlay)},modifier=Modifier.size(70.dp),colors=IconButtonDefaults.filledIconButtonColors(containerColor=Color.White,contentColor=Color.Black)) { Glyph(if(s.playing) "pause" else "play",Color.Black,Modifier.size(32.dp)) }
             IconAction("next",tr(Res.string.next)) { send(MusicEvent.Next) }
-            IconAction("repeat",tr(Res.string.repeat),if(s.repeat) Red else Muted) { send(MusicEvent.ToggleRepeat) }
+            Box { IconAction("repeat",tr(when(s.playback.repeat) { org.ucb.pablostify.music.domain.model.RepeatMode.OFF -> Res.string.repeat_off; org.ucb.pablostify.music.domain.model.RepeatMode.ALL -> Res.string.repeat_all; else -> Res.string.repeat_one }),if(s.repeat) Red else Muted) { send(MusicEvent.ToggleRepeat) }; if(s.playback.repeat==org.ucb.pablostify.music.domain.model.RepeatMode.ONE) Text("1",color=Red,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.align(Alignment.Center)) }
         }
         if(s.playback.preparing) Text(tr(Res.string.preparing),color=Muted)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-            TextButton(onClick={send(MusicEvent.ToggleRepeat)}) { Text(tr(when(s.playback.repeat) { org.ucb.pablostify.music.domain.model.RepeatMode.OFF -> Res.string.repeat_off; org.ucb.pablostify.music.domain.model.RepeatMode.ALL -> Res.string.repeat_all; else -> Res.string.repeat_one })) }
-            IconAction("library",tr(Res.string.queue)) { send(MusicEvent.Navigate(Destination.QUEUE)) }
+        Column(Modifier.fillMaxWidth()) {
+            SleepControls(s,send)
+            TextButton(onClick={details=true}) { Text(tr(Res.string.options)) }
         }
-        SleepControls(s,send)
-        Text(tr(if(t.previewUrl.startsWith("asset://") || t.previewUrl.startsWith("file://")) Res.string.local_full_audio else Res.string.preview_audio),fontSize=11.sp,color=Muted,lineHeight=17.sp,modifier=Modifier.background(Color.White.copy(alpha=.04f),RoundedCornerShape(12.dp)).padding(14.dp))
+        if(!t.previewUrl.startsWith("asset://") && !t.previewUrl.startsWith("file://")) Text(tr(if(t.previewUrl.startsWith("asset://") || t.previewUrl.startsWith("file://")) Res.string.local_full_audio else Res.string.preview_audio),fontSize=11.sp,color=Muted,lineHeight=17.sp,modifier=Modifier.background(Color.White.copy(alpha=.04f),RoundedCornerShape(12.dp)).padding(14.dp))
     }
 }
 @Composable private fun Settings(s:MusicState,send:(MusicEvent)->Unit,request:()->Unit,language:(String)->Unit) {
     val body=tr(Res.string.notification_body); val denied=tr(Res.string.notification_denied)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+    Column(Modifier.fillMaxSize().background(BrandGradient).verticalScroll(rememberScrollState()).padding(20.dp)) {
         IconAction("back",tr(Res.string.back)) { send(MusicEvent.Navigate(Destination.HOME)) }
         PabloHeading(tr(Res.string.settings)); TextButton(onClick={send(MusicEvent.Navigate(Destination.ACCOUNT))}) { Text(tr(Res.string.account)) }; PabloSection(tr(Res.string.language))
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) { PabloFilterChip("Español") { language("es") }; PabloFilterChip("English") { language("en") } }

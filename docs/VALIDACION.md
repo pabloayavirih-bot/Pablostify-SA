@@ -1,5 +1,10 @@
 # Validación de PabloStify
 
+## Auditoría integral — 7 de diciembre de 2026
+
+Se ejecutaron juntos `:shared:testAndroidHostTest :androidApp:testDebugUnitTest :androidApp:connectedDebugAndroidTest :androidApp:assembleDebug`: **11 pruebas shared, 6 JVM Android y 13 instrumentadas; 0 fallos**. Las instrumentadas cubrieron UI, Room, importación, historial, audio de las 11 pistas, cola, playlists, Firebase Authentication y Firestore, catálogo Firestore y Remote Config. `scripts/verify-resources.ps1` confirmó 110 recursos completos en `values-en` y `values-es`. Tras las pruebas se reinstaló `androidApp-debug.apk` y se abrió `org.ucb.pablostify/.MainActivity` en `emulator-5554`.
+
+
 ## Función 4: cola de reproducción — 6 de diciembre de 2026
 
 `QueuePlaybackTest.queueEditsReachTheRealPlayer` pasó en PabloStify_Demo (Android 15 API 35). Verificó insertar a continuación, avanzar a esa canción, añadir al final, reordenar sin cambiar la canción activa, quitar una entrada, abrir la pantalla de cola y seleccionar otra canción con reproducción activa. Se ejecutó contra Media3 y el servicio real. Esta prueba utiliza orden normal; no valida la interacción con aleatorio ni la restauración después de terminar el proceso.

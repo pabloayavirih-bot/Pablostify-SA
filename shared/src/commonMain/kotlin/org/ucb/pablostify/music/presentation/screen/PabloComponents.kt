@@ -21,7 +21,7 @@ import org.ucb.pablostify.music.presentation.viewmodel.*
 /** Shared visual patterns for the Figma based screens. */
 internal object PabloUi {
     val screenPadding = 20.dp
-    val rowArt = 52.dp
+    val rowArt = 48.dp
     val albumArt = 138.dp
     val itemSpacing = 14.dp
     val bottomBar = Color(0xFF0B0B0D)
@@ -29,11 +29,11 @@ internal object PabloUi {
 }
 
 @Composable internal fun PabloHeading(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier, fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Color.White)
+    Text(text, modifier, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color.White)
 }
 
 @Composable internal fun PabloSection(text: String) {
-    PabloHeading(text, Modifier.padding(top = 26.dp, bottom = 16.dp))
+    PabloHeading(text, Modifier.padding(top = 22.dp, bottom = 12.dp))
 }
 
 @Composable internal fun PabloTopBar(title: String, backLabel: String, onBack: () -> Unit) {
@@ -46,7 +46,7 @@ internal object PabloUi {
 @Composable internal fun PabloBrandHeader(title: String, actionIcon: String, actionLabel: String, onAction: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(Res.drawable.pablo_mark), null,
-            Modifier.size(38.dp).clip(CircleShape))
+            Modifier.size(32.dp).clip(CircleShape))
         PabloHeading(title, Modifier.weight(1f).padding(start = 12.dp))
         IconAction(actionIcon, actionLabel, onClick = onAction)
     }
@@ -56,7 +56,7 @@ internal object PabloUi {
     Text(text, Modifier.clip(CircleShape)
         .border(1.dp, if (selected) Red else Muted.copy(alpha = .55f), CircleShape)
         .background(if (selected) Red else Color.Transparent)
-        .clickable(onClick = onClick).padding(horizontal = 17.dp, vertical = 10.dp),
+        .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp),
         fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color.White)
 }
 
@@ -72,7 +72,7 @@ internal object PabloUi {
     title: String, subtitle: String, modifier: Modifier = Modifier,
     artwork: @Composable () -> Unit, onClick: () -> Unit
 ) {
-    Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp),
+    Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically) {
         artwork()
         Column(Modifier.weight(1f).padding(start = 13.dp)) {
@@ -87,7 +87,7 @@ internal object PabloUi {
 
 @Composable internal fun PabloSongRow(track: Track, active: Boolean, send: (MusicEvent) -> Unit) {
     Row(Modifier.fillMaxWidth().testTag("track_${track.id}").clickable { send(MusicEvent.Play(track)) }
-        .padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        .padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Art(track.cover, Modifier.size(PabloUi.rowArt))
         Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
             Text(track.title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
@@ -101,7 +101,7 @@ internal object PabloUi {
     }
 }
 
-@Composable internal fun PabloMiniPlayer(track: Track, playing: Boolean, send: (MusicEvent) -> Unit) {
+@Composable internal fun PabloMiniPlayer(track: Track, playing: Boolean, send: (MusicEvent) -> Unit, progress: Float = 0f) {
     Column(Modifier.padding(horizontal = 8.dp).clip(RoundedCornerShape(9.dp))
         .background(PabloUi.miniPlayer).testTag("mini_player")
         .clickable { send(MusicEvent.Expand(true)) }) {
@@ -119,7 +119,7 @@ internal object PabloUi {
                 send(MusicEvent.TogglePlay)
             }
         }
-        Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(2.dp).background(Color(0xFF66565D)))
+        Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(2.dp).background(Color(0xFF66565D))) { Box(Modifier.fillMaxWidth(progress.coerceIn(0f,1f)).height(2.dp).background(Red)) }
     }
 }
 
