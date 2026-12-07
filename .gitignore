@@ -5,6 +5,5 @@
 local.properties
 androidApp/google-services.json
 secrets.properties
-localise/.loco-key
 localise/.loco-write-key.dpapi
 *.jks
