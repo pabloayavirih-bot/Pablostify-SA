@@ -52,7 +52,7 @@
 "add_favorite","Guardar en favoritos","Save to favorites"
 "remove_favorite","Quitar de favoritos","Remove from favorites"
 "grid","Cambiar vista","Change view"
-"localise_info","Localise: español e inglés disponibles. Sincronización pendiente de tu API key.","Localise: Spanish and English available. Sync requires your API key."
+"localise_info","Localise conectado: español e inglés sincronizados.","Localise connected: Spanish and English synchronized."
 "demo","DEMO LOCAL","LOCAL DEMO"
 "view_all","Ver todo","See all"
 "back","Volver","Back"

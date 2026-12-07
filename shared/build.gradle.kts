@@ -67,5 +67,5 @@ tasks.register<Exec>("downloadLocaliseTranslations") {
     group = "localization"
     description = "Importa traducciones Loco/Localise en los recursos compartidos"
     workingDir(rootDir)
-    commandLine("powershell", "-NoProfile", "-File", "scripts/sync-localise.ps1")
+    commandLine("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/sync-localise.ps1")
 }

@@ -17,7 +17,7 @@
 7. **Firebase Remote Config (45 s).** Mostrar la sección de recomendaciones con `show_recommendations=true`; consultar `docs/VALIDACION.md` y las capturas `remote-config-false.png`/`remote-config-true.png` para explicar el cambio probado desde consola.
 8. **Importación y cuenta (60 s).** Desde Biblioteca importar un MP3 del teléfono, comprobar etiquetas y portada y reiniciar la app. En Cuenta, registrarse con un correo de demostración propio, subir la copia, salir, volver a entrar y recuperar playlists, favoritos e historial. Las canciones importadas se deben volver a importar en cada dispositivo; no se suben a Firebase. `LocalImportFlowTest` y `FirebaseAccountIntegrationTest` documentan las verificaciones automatizadas.
 9. **Arquitectura y pruebas (45 s).** Mostrar `shared/.../music/domain`, `data`, `presentation`, Koin y `MusicState`/`MusicEvent`. Ejecutar pruebas locales e instrumentadas con los comandos de abajo.
-10. **Localise (15 s).** Mostrar el selector y recursos ES/EN. Aclarar que la descarga desde Loco queda pendiente de disponer de `LOCO_API_KEY`; no presentar el cambio local de idioma como sincronización remota.
+10. **Localise (15 s).** Mostrar el proyecto `jonathan-luizaga/pablostify` con 110 recursos en `en` y `es`, ejecutar `:shared:downloadLocaliseTranslations` y `scripts/verify-resources.ps1`, y cambiar el idioma en Ajustes.
 
 ## Comandos de validación
 

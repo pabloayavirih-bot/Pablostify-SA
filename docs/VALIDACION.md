@@ -42,7 +42,7 @@ La prueba equivalente `androidTest/RoomIntegrationTest` también pasó en el emu
 
 ## Recursos
 
-110 claves equivalentes en español e inglés. `scripts/verify-resources.ps1` verifica igualdad de IDs y ausencia de duplicados. El CSV `localise/translations.csv` se regeneró desde los XML y contiene las 110 claves. `scripts/sync-localise.ps1` se probó sin red con un ZIP de la misma estructura que exporta Loco: validó ambos idiomas y actualizó los tres directorios `values`. La sincronización contra una cuenta Loco real no se ejecutó sin la clave del usuario.
+110 claves equivalentes en español e inglés. `scripts/verify-resources.ps1` verifica igualdad de IDs y ausencia de duplicados. El CSV `localise/translations.csv` contiene las 110 claves. `scripts/sync-localise.ps1` se probó sin red con un ZIP válido y otro incompleto; rechazó el segundo sin cambiar recursos. Posteriormente se importaron las 110 traducciones `en` y `es` al proyecto Loco real `jonathan-luizaga/pablostify`. La API de lectura confirmó dos idiomas y 110 assets. `:shared:downloadLocaliseTranslations` descargó los recursos reales, la verificación volvió a pasar y `:androidApp:assembleDebug` compiló el APK.
 
 ## Inspección de canciones locales
 
@@ -72,7 +72,7 @@ La ejecución final de `:shared:testAndroidHostTest :androidApp:testDebugUnitTes
 
 - Firebase: incorporado el archivo propio del usuario para `pablostify-8d47b`, paquete `org.ucb.pablostify`. Google Services procesó el archivo. `FirebaseRemoteConfigTest` recibió `false` y luego `true` desde las versiones publicadas en consola; la UI ocultó y volvió a mostrar recomendaciones. Evidencia en `demo/emulador/remote-config-false.png`, `remote-config-true.png` y los logs correspondientes. Firestore lee el documento de catálogo descrito en `CONEXIONES.md`. Storage exige Blaze y no se activó facturación.
 - Audio local: `AllLocalTracksPlaybackTest` verificó decodificación, avance, seek y continuidad tras el seek para las 11 pistas del catálogo en el AVD. `QueuePlaybackTest` verificó que la sesión multimedia publica la notificación con el título de la pista y que la posición avanza con la app en segundo plano.
-- Localise: falta la cuenta/clave; recursos y script listos, sincronización no ejecutada.
+- Localise: conexión real verificada. La clave de exportación de solo lectura permanece únicamente en `localise/.loco-key`, ignorada por Git; los compañeros necesitarán acceso propio para volver a sincronizar.
 - Teléfono físico: aún no probado. El AVD `PabloStify_Demo` está acelerado con AEHD y las pruebas instrumentadas se ejecutan correctamente.
 - Android Studio: se solicitó abrir la carpeta del proyecto con el ejecutable instalado; el conector de control visual respondió que no estaba autorizado para esa ventana. No se afirma haber validado visualmente la sincronización del IDE. La compilación y las pruebas se ejecutaron localmente por Gradle.
 - Audio: `AllLocalTracksPlaybackTest` validó decodificación, seek y avance de las 11 pistas locales en el emulador. `QueuePlaybackTest` confirmó también que la sesión multimedia publica la notificación con el título de la canción y que la posición continúa avanzando tras enviar la actividad al fondo; la actividad pudo volver a primer plano y la prueba de cola concluyó sin errores. Se usó `PlaybackService` de Media3 como servicio de reproducción. La salida audible física y la reproducción de previews remotos siguen sin validación.

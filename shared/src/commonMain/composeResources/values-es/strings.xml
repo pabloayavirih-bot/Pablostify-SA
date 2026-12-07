@@ -1,4 +1,12 @@
-<resources>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Loco xml export: Android strings
+ Project: PabloStify
+ Locale: es, Spanish
+ Exported by: JONATHAN LUIZAGA ZAPATA
+ Exported at: Mon, 07 Dec 2026 05:37:42 -0400
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="home">Inicio</string>
     <string name="search">Buscar</string>
     <string name="library">Tu biblioteca</string>
@@ -52,7 +60,7 @@
     <string name="add_favorite">Guardar en favoritos</string>
     <string name="remove_favorite">Quitar de favoritos</string>
     <string name="grid">Cambiar vista</string>
-    <string name="localise_info">Localise: español e inglés disponibles. Sincronización pendiente de tu API key.</string>
+    <string name="localise_info">Localise conectado: español e inglés sincronizados.</string>
     <string name="demo">DEMO LOCAL</string>
     <string name="view_all">Ver todo</string>
     <string name="back">Volver</string>

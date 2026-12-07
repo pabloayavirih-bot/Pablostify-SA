@@ -56,18 +56,17 @@ En Ajustes, pulsar Permitir notificaciones y aceptar desde Android. Después pul
 
 Es una notificación interna, la alternativa permitida por la rúbrica. No requiere Firebase Cloud Messaging ni un servidor. No se afirma recepción de push externos.
 
-## Localise / Loco: recursos listos, sincronización pendiente
+## Localise / Loco: conectado y sincronizado
 
-El repositorio del profesor usa **Loco en localise.biz**, que es distinto de Lokalise.com. Hay recursos XML equivalentes en `values`, `values-es` y `values-en`, consumidos por `stringResource(Res.string...)` dentro de `shared`.
+El repositorio del profesor usa **Loco en localise.biz**, que es distinto de Lokalise.com. El 6 de diciembre se creó el proyecto `jonathan-luizaga/pablostify`, con inglés (`en`) como origen y español (`es`) como segundo idioma. Se importaron 110 assets y 110 traducciones por idioma desde los XML de `shared`. La API de solo lectura confirmó ambos idiomas y 110 assets. La tarea `:shared:downloadLocaliseTranslations` descargó el ZIP real, actualizó `values`, `values-es` y `values-en`, y `scripts/verify-resources.ps1` verificó 110 claves completas por idioma. El APK se recompiló con esos recursos.
 
-1. Crear un proyecto en Loco, importar `shared/src/commonMain/composeResources/values/strings.xml` como Android XML y agregar locales `es` y `en`.
-2. Importar las traducciones ya preparadas para español e inglés; conservar los mismos IDs.
-3. Obtener una clave de exportación de solo lectura.
-4. Configurar `LOCO_API_KEY` en el entorno local de la terminal, sin guardarla en código ni compartirla por chat.
-5. Ejecutar `./gradlew.bat :shared:downloadLocaliseTranslations`.
-6. La tarea consulta `https://localise.biz/api/export/archive/xml.zip` con Authorization Bearer y copia exclusivamente strings.xml de idiomas reconocidos tras comprobar los IDs requeridos.
-7. Ejecutar `./scripts/verify-resources.ps1`, recompilar y mostrar el selector Español/English en Ajustes. Android 13+ usa LocaleManager para persistir el idioma de la app.
+1. Solicitar acceso al proyecto Loco `jonathan-luizaga/pablostify`, o crear uno propio e importar los XML `values-en` y `values-es` como Android XML, con códigos `en` y `es`.
+2. Obtener una clave de exportación de solo lectura para ese proyecto.
+3. Configurar `LOCO_API_KEY` en el entorno local o guardar la clave en `localise/.loco-key`, archivo excluido de Git. No compartirla por chat ni guardarla en código.
+4. Ejecutar `./gradlew.bat :shared:downloadLocaliseTranslations`.
+5. La tarea consulta `https://localise.biz/api/export/archive/xml.zip` con Authorization Bearer y copia exclusivamente strings.xml de idiomas reconocidos tras comprobar los 110 IDs.
+6. Ejecutar `./scripts/verify-resources.ps1`, recompilar y mostrar el selector Español/English en Ajustes. Android 13+ usa LocaleManager para persistir el idioma de la app.
 
-Por acuerdo con el usuario, la sincronización con Loco aún no se ha ejecutado con una cuenta real. Cambiar el idioma localmente no demuestra por sí solo la conexión al servicio.
+La clave de exportación de solo lectura solo existe en este equipo. A petición del propietario, también se conservó la clave de escritura en `localise/.loco-write-key.dpapi`, cifrada para su usuario de Windows e ignorada por Git. Cada compañero debe obtener su propia clave o recibir acceso al proyecto Loco. No se necesita una clave Loco para ejecutar la app con las traducciones ya incluidas en el repositorio.
 
 Referencias: https://localise.biz/api/docs y https://kotlinlang.org/docs/multiplatform/compose-localize-strings.html

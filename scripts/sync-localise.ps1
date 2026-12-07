@@ -3,12 +3,17 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $target = Join-Path $projectRoot 'shared/src/commonMain/composeResources'
 if ([string]::IsNullOrWhiteSpace($ArchivePath)) {
-    if ([string]::IsNullOrWhiteSpace($env:LOCO_API_KEY)) {
-        throw 'Configura LOCO_API_KEY en el entorno. No guardes la clave en el repositorio.'
+    $key = $env:LOCO_API_KEY
+    $localKey = Join-Path $projectRoot 'localise/.loco-key'
+    if ([string]::IsNullOrWhiteSpace($key) -and (Test-Path $localKey)) {
+        $key = (Get-Content $localKey -Raw).Trim()
+    }
+    if ([string]::IsNullOrWhiteSpace($key)) {
+        throw 'Configura LOCO_API_KEY o localise/.loco-key. Nunca guardes la clave en Git.'
     }
     $ArchivePath = Join-Path $projectRoot 'shared/build/localise.zip'
     New-Item -ItemType Directory -Force (Split-Path $ArchivePath) | Out-Null
-    Invoke-WebRequest 'https://localise.biz/api/export/archive/xml.zip' -Headers @{ Authorization = "Bearer $env:LOCO_API_KEY" } -OutFile $ArchivePath
+    Invoke-WebRequest 'https://localise.biz/api/export/archive/xml.zip' -Headers @{ Authorization = "Bearer $key" } -OutFile $ArchivePath
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [xml]$baseline = Get-Content (Join-Path $target 'values/strings.xml') -Raw
@@ -33,8 +38,9 @@ try {
         $translations[$folder] = $content
     }
 } finally { $zip.Dispose() }
-if (-not $translations.ContainsKey('values-es') -and $translations.ContainsKey('values')) {
-    $translations['values-es'] = $translations['values']
+if (-not $translations.ContainsKey('values-en') -and $translations.ContainsKey('values')) {
+    # Loco stores English as the source locale, so its Android archive uses values/.
+    $translations['values-en'] = $translations['values']
 }
 foreach ($folder in @('values-es', 'values-en')) {
     if (-not $translations.ContainsKey($folder)) { throw "Localise no devolvió $folder/strings.xml" }

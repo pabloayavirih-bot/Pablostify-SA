@@ -1,4 +1,12 @@
-<resources>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Loco xml export: Android strings
+ Project: PabloStify
+ Locale: en, English
+ Exported by: JONATHAN LUIZAGA ZAPATA
+ Exported at: Mon, 07 Dec 2026 05:37:42 -0400
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="home">Home</string>
     <string name="search">Search</string>
     <string name="library">Your Library</string>
@@ -52,7 +60,7 @@
     <string name="add_favorite">Save to favorites</string>
     <string name="remove_favorite">Remove from favorites</string>
     <string name="grid">Change view</string>
-    <string name="localise_info">Localise: Spanish and English available. Sync requires your API key.</string>
+    <string name="localise_info">Localise connected: Spanish and English synchronized.</string>
     <string name="demo">LOCAL DEMO</string>
     <string name="view_all">See all</string>
     <string name="back">Back</string>
@@ -79,7 +87,7 @@
     <string name="import_done">Import complete</string>
     <string name="import_error">Some files could not be imported. Choose valid audio under 200 MB.</string>
     <string name="import_required">Import this audio on this device to play it.</string>
-    <string name="empty_playlist">Add songs with this playlist's button or from each track's options.</string>
+    <string name="empty_playlist">Add songs with this playlist\'s button or from each track\'s options.</string>
     <string name="empty_playlists">Create a playlist to organize your songs.</string>
     <string name="empty_queue">Play a song to get started.</string>
     <string name="empty_recent">Your listening history will appear here.</string>

@@ -13,7 +13,7 @@ Los estados de conexión y ejecución deben comprobarse con `VALIDACION.md`; la 
 | FirebaseRemoteConfig | 5 | FirebaseConfigRepository conectado a pablostify-8d47b; `show_recommendations` publicado y cambio `true → false → true` verificado mediante prueba instrumentada y UI del emulador. |
 | Ktor REST y/o Room | 5 | iTunes Search API con DTO y mapeo; Room con Flow y favoritos persistentes. |
 | Notificaciones internas o externas Firebase | 5 | NotificationManager, canal y permiso POST_NOTIFICATIONS; demo manual en Ajustes. Se eligió la variante interna. |
-| Recursos con Localise | 5 | Recursos compartidos ES/EN, selector, tarea downloadLocaliseTranslations y exportación Loco. Sincronización real pendiente de clave. |
+| Recursos con Localise | 5 | Proyecto Loco PabloStify con 110 recursos en `en` y `es`; importación y descarga real por API, clave de lectura local, tarea `downloadLocaliseTranslations` y verificación de recursos. |
 | Demo | 10 | APK debug, guion DEMO y capturas de ejecución si están disponibles. Confirmar ejecución final en teléfono/emulador. |
 
-No se garantiza una nota. La conexión Remote Config está verificada; la sincronización con Localise sigue pendiente de una cuenta real.
+No se garantiza una nota. Remote Config y la sincronización con Localise se verificaron contra los servicios reales.
