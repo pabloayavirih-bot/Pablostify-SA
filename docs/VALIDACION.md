@@ -42,7 +42,7 @@ La prueba equivalente `androidTest/RoomIntegrationTest` también pasó en el emu
 
 ## Recursos
 
-57 claves equivalentes en español e inglés. `scripts/verify-resources.ps1` verifica igualdad de IDs y ausencia de duplicados. Se incluye CSV de traducciones en `localise/translations.csv`. La sincronización Loco no se ejecutó sin la clave del usuario.
+110 claves equivalentes en español e inglés. `scripts/verify-resources.ps1` verifica igualdad de IDs y ausencia de duplicados. El CSV `localise/translations.csv` se regeneró desde los XML y contiene las 110 claves. `scripts/sync-localise.ps1` se probó sin red con un ZIP de la misma estructura que exporta Loco: validó ambos idiomas y actualizó los tres directorios `values`. La sincronización contra una cuenta Loco real no se ejecutó sin la clave del usuario.
 
 ## Inspección de canciones locales
 
