@@ -16,6 +16,7 @@ fun initKoinAndroid(context: Context) = startKoin {
             .setDriver(AndroidSQLiteDriver()).build() }
         factory<AudioPlayer> { AndroidAudioPlayer(context) }
         single { LocalMusicImporter(context, get()) }
+        single<AppearanceStore> { AndroidAppearanceStore(context) }
         single<LibraryStore> { AndroidLibraryStore(context) }
         single<PlaybackController> { AndroidPlaybackController(context) }
         single<AccountGateway> { FirebaseAccountGateway() }

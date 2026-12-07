@@ -117,4 +117,11 @@
     <string name="delete_confirm">¿Eliminar esta playlist? Las canciones seguirán en tu biblioteca.</string>
     <string name="collection">Colección</string>
     <string name="preview_audio">Vista previa en línea. Requiere conexión.</string>
+    <string name="text_size">Tamaño de letra</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="text_reset">Restablecer tamaño</string>
+    <string name="text_preview">Tu música, a tu manera.</string>
+    <string name="appearance">Apariencia</string>
+    <string name="theme_system">Seguir el sistema</string>
 </resources>

@@ -24,12 +24,12 @@ internal object PabloUi {
     val rowArt = 48.dp
     val albumArt = 138.dp
     val itemSpacing = 14.dp
-    val bottomBar = Color(0xFF0B0B0D)
-    val miniPlayer = Color(0xFF39272C)
+    val bottomBar: Color @Composable get() = Background
+    val miniPlayer: Color @Composable get() = Surface
 }
 
 @Composable internal fun PabloHeading(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color.White)
+    Text(text, modifier, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Foreground)
 }
 
 @Composable internal fun PabloSection(text: String) {
@@ -57,7 +57,7 @@ internal object PabloUi {
         .border(1.dp, if (selected) Red else Muted.copy(alpha = .55f), CircleShape)
         .background(if (selected) Red else Color.Transparent)
         .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp),
-        fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color.White)
+        fontSize = 12.sp, fontWeight = FontWeight.Medium, color = if(selected) Color.White else Foreground)
 }
 
 @Composable internal fun PabloAlbumCard(track: Track, onClick: () -> Unit) {
@@ -91,7 +91,7 @@ internal object PabloUi {
         Art(track.cover, Modifier.size(PabloUi.rowArt))
         Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
             Text(track.title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                color = if (active) Red else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                color = if (active) Red else Foreground, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(track.artist, color = Muted, fontSize = 12.sp, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 5.dp))
         }
@@ -133,9 +133,9 @@ internal object PabloUi {
             Column(Modifier.weight(1f).testTag("nav_${dest.name}")
                 .clickable { send(MusicEvent.Navigate(dest)) }.padding(7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Glyph(icon, if (active) Color.White else Muted, Modifier.size(23.dp))
+                Glyph(icon, if (active) Foreground else Muted, Modifier.size(23.dp))
                 Spacer(Modifier.height(5.dp))
-                Text(label, fontSize = 10.sp, color = if (active) Color.White else Muted,
+                Text(label, fontSize = 10.sp, color = if (active) Foreground else Muted,
                     fontWeight = FontWeight.Medium)
             }
         }

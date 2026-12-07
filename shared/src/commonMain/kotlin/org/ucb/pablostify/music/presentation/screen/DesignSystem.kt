@@ -18,15 +18,23 @@ import org.jetbrains.compose.resources.painterResource
 import org.ucb.pablostify.resources.*
 
 val Red = Color(0xFFEF394C)
-val Background = Color(0xFF101012)
-val Surface = Color(0xFF242426)
-val Muted = Color(0xFFA6A6AF)
-val BrandGradient = Brush.verticalGradient(listOf(Color(0xFF49202D), Background), endY = 700f)
-val PlayerGradient = Brush.verticalGradient(listOf(Color(0xFF582735), Color(0xFF251B20), Background))
-@Composable fun PabloTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = darkColorScheme(primary = Red, secondary = Red, background = Background,
-        surface = Surface, onPrimary = Color.White, tertiary = Red, surfaceTint = Red, primaryContainer = Color(0xFF49202D), secondaryContainer = Color(0xFF39272C))) {
-        CompositionLocalProvider(LocalContentColor provides Color.White, content = content)
+val Background: Color @Composable get() = MaterialTheme.colorScheme.background
+val Surface: Color @Composable get() = MaterialTheme.colorScheme.surface
+val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+val Foreground: Color @Composable get() = MaterialTheme.colorScheme.onBackground
+val BrandGradient: Brush @Composable get() = Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, Background), endY=700f)
+val PlayerGradient: Brush @Composable get() = BrandGradient
+val LocalAppearance = androidx.compose.runtime.staticCompositionLocalOf { org.ucb.pablostify.music.domain.repository.Appearance() }
+val LocalAppearanceChange = androidx.compose.runtime.staticCompositionLocalOf<(org.ucb.pablostify.music.domain.repository.Appearance)->Unit> { {} }
+@Composable fun PabloTheme(appearance: org.ucb.pablostify.music.domain.repository.Appearance = org.ucb.pablostify.music.domain.repository.Appearance(), change: (org.ucb.pablostify.music.domain.repository.Appearance)->Unit = {}, content: @Composable () -> Unit) {
+    val dark = when(appearance.theme) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
+    val colors = if(dark) darkColorScheme(primary=Red,secondary=Red,background=Color(0xFF101012),surface=Color(0xFF242426),onBackground=Color.White,onSurface=Color.White,onSurfaceVariant=Color(0xFFA6A6AF),primaryContainer=Color(0xFF49202D))
+        else lightColorScheme(primary=Color(0xFFB91E38),secondary=Color(0xFFB91E38),background=Color(0xFFFFF8F8),surface=Color(0xFFF2E7E9),onBackground=Color(0xFF21191B),onSurface=Color(0xFF21191B),onSurfaceVariant=Color(0xFF625258),primaryContainer=Color(0xFFFFD8DF))
+    val density=androidx.compose.ui.platform.LocalDensity.current
+    MaterialTheme(colorScheme=colors) {
+        CompositionLocalProvider(LocalContentColor provides colors.onBackground,
+            LocalAppearance provides appearance, LocalAppearanceChange provides change,
+            androidx.compose.ui.platform.LocalDensity provides Density(density.density, density.fontScale * appearance.textScale), content=content)
     }
 }
 @Composable fun Art(name: String, modifier: Modifier = Modifier) {
@@ -46,7 +54,7 @@ val PlayerGradient = Brush.verticalGradient(listOf(Color(0xFF582735), Color(0xFF
     }
     Image(painterResource(resource), null, modifier.clip(RoundedCornerShape(5.dp)), contentScale = ContentScale.Crop)
 }
-@Composable fun Glyph(name: String, color: Color = Color.White, modifier: Modifier = Modifier.size(24.dp)) {
+@Composable fun Glyph(name: String, color: Color = Foreground, modifier: Modifier = Modifier.size(24.dp)) {
     Canvas(modifier) {
         val c = color; val w = size.width; val h = size.height; val sw = w / 12
         fun line(x: Float,y: Float,x2: Float,y2: Float) = drawLine(c,Offset(x*w,y*h),Offset(x2*w,y2*h),sw,StrokeCap.Round)
@@ -73,7 +81,7 @@ val PlayerGradient = Brush.verticalGradient(listOf(Color(0xFF582735), Color(0xFF
         }
     }
 }
-@Composable fun IconAction(icon: String, label: String, color: Color = Color.White, onClick: () -> Unit) {
+@Composable fun IconAction(icon: String, label: String, color: Color = Foreground, onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier=Modifier.semantics { contentDescription=label }) { Glyph(icon,color) }
 }
 @Composable fun HeartTile(modifier: Modifier = Modifier) {

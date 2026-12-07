@@ -259,6 +259,21 @@ private fun time(seconds:Int)="${seconds/60}:${(seconds%60).toString().padStart(
         IconAction("back",tr(Res.string.back)) { send(MusicEvent.Navigate(Destination.HOME)) }
         PabloHeading(tr(Res.string.settings)); TextButton(onClick={send(MusicEvent.Navigate(Destination.ACCOUNT))}) { Text(tr(Res.string.account)) }; PabloSection(tr(Res.string.language))
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) { PabloFilterChip("Español") { language("es") }; PabloFilterChip("English") { language("en") } }
+        val appearance=LocalAppearance.current
+        val updateAppearance=LocalAppearanceChange.current
+        PabloSection(tr(Res.string.appearance))
+        Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            listOf("dark" to Res.string.theme_dark, "light" to Res.string.theme_light, "system" to Res.string.theme_system).forEach { (key,label) ->
+                Row(Modifier.fillMaxWidth().clickable { updateAppearance(appearance.copy(theme=key)) },verticalAlignment=Alignment.CenterVertically) {
+                    RadioButton(selected=appearance.theme==key,onClick={updateAppearance(appearance.copy(theme=key))})
+                    Text(tr(label))
+                }
+            }
+        }
+        Text(tr(Res.string.text_size)+" · ${(appearance.textScale*100).toInt()}%",modifier=Modifier.padding(top=12.dp))
+        Slider(value=appearance.textScale,onValueChange={updateAppearance(appearance.copy(textScale=it))},valueRange=1f..1.5f,steps=4,modifier=Modifier.testTag("text_scale"))
+        Text(tr(Res.string.text_preview),fontSize=16.sp)
+        TextButton(onClick={updateAppearance(appearance.copy(textScale=1f))}) { Text(tr(Res.string.text_reset)) }
         PabloSection(tr(Res.string.connections)); Text(tr(when(s.config.source) { "firebase"->Res.string.firebase_active; "cache"->Res.string.firebase_cache; else->Res.string.local_mode }),color=Red,fontSize=14.sp)
         Spacer(Modifier.height(8.dp)); Text(tr(if(s.catalogSynced) Res.string.firestore_synced else Res.string.firestore_local),color=if(s.catalogSynced) Red else Muted,fontSize=14.sp)
         Spacer(Modifier.height(18.dp)); Text(tr(Res.string.rest_info),fontSize=14.sp,lineHeight=22.sp)

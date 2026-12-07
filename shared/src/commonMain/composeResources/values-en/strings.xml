@@ -117,4 +117,11 @@
     <string name="delete_confirm">Delete this playlist? Songs will remain in your library.</string>
     <string name="collection">Collection</string>
     <string name="preview_audio">Online preview. Internet required.</string>
+    <string name="text_size">Text size</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="text_reset">Reset text size</string>
+    <string name="text_preview">Your music, your way.</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">Follow system</string>
 </resources>
